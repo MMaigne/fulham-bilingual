@@ -1,4 +1,5 @@
 import { rounds } from './games/france/data.js?v=2';
+import { levels, periods, tracks, title as mentalTitle, recordId } from './games/mental/config.js';
 
 export const years = [
   { id: 'Reception', fr: 'Reception', en: 'Reception' },
@@ -38,4 +39,24 @@ export const games = [
       previousRecord: round.previousRecord,
     })),
   },
+  ...levels.map(level => ({
+    id: level.gameId,
+    years: [level.year],
+    subject: 'math',
+    url: 'mental.html?level=' + level.slug,
+    randomUrl: 'mental.html?level=' + level.slug + '&random=1',
+    image: 'assets/mental-cover.png',
+    title: mentalTitle,
+    description: level.index <= 1 ? {
+      fr: 'Observe, compte et complète les quantités dans six périodes de jeu.',
+      en: 'Look, count and find missing amounts in six terms of play.',
+    } : {
+      fr: 'Entraîne-toi, relève des défis et fais le bilan de chaque période.',
+      en: 'Practise your skills, take on challenges and review each term.',
+    },
+    records: tracks.flatMap(track => periods.map((_, index) => ({
+      id: recordId(index + 1, track),
+      total: level.length,
+    }))),
+  })),
 ];

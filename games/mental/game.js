@@ -1,0 +1,468 @@
+import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, starsFor, toggleFavourite } from '../../lib/preferences.js';
+import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
+import { levels, periods, recordId, title, tracks } from './config.js';
+import { copy } from './copy.js';
+import { format, optionLabel, parseNumber } from './questions.js';
+import { buildSession, skillsFor } from './session.js';
+
+const params = new URLSearchParams(location.search);
+const level = levels.find(item => item.slug === params.get('level')) ?? levels[0];
+const initialPeriod = Number(params.get('period'));
+const modes = ['practice', 'challenge', 'review'];
+const modeIcons = { practice: '✎', challenge: '⚡', review: '✓' };
+const screen = byId('screen');
+let language = getLanguage();
+let track = tracks.includes(params.get('track')) ? params.get('track') : language;
+let trackChosen = params.has('track');
+let period = initialPeriod >= 1 && initialPeriod <= 6 && Number.isInteger(initialPeriod) ? initialPeriod : 1;
+let mode = 'practice';
+let skill = '';
+let timed = level.index >= 2;
+let session = null;
+let interval;
+
+const strings = () => copy[language];
+const t = key => strings()[key];
+document.body.dataset.stage = level.index <= 1 ? 'early' : level.index <= 4 ? 'middle' : 'upper';
+
+function button(label, className, action) {
+  const node = element('button', className, label);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function section(titleText, id) {
+  const node = element('section', 'mission-panel');
+  const heading = element('h2', 'section-title', titleText);
+  heading.id = id;
+  node.setAttribute('aria-labelledby', id);
+  node.append(heading);
+  return node;
+}
+
+function labelGroup(name) {
+  const node = element('div');
+  node.setAttribute('role', 'group');
+  node.setAttribute('aria-label', name);
+  return node;
+}
+
+function updateHeader() {
+  showLanguage(language);
+  document.title = title[language] + ' · ' + level.year + ' | Fulham Bilingual';
+  text(byId('title'), title[language]);
+  text(byId('level'), level.year + ' / ' + level.french);
+  text(byId('home-link'), t('home'));
+  const favourite = byId('favourite');
+  favourite.setAttribute('aria-label', t('favourite'));
+  toggle(favourite, isFavourite(level.gameId));
+  text(favourite, isFavourite(level.gameId) ? '♥' : '♡');
+}
+
+function showMenu(focus) {
+  const panel = section(t('choosePeriod'), 'period-title');
+  const trackGroup = labelGroup(t('track'));
+  trackGroup.className = 'track';
+  trackGroup.append(element('span', 'track-label', t('track')));
+  for (const item of tracks) {
+    const pick = button(strings().tracks[item], 'track-button', () => {
+      track = item;
+      trackChosen = true;
+      skill = '';
+      showMenu('track-' + item);
+    });
+    pick.id = 'track-' + item;
+    toggle(pick, item === track);
+    trackGroup.append(pick);
+  }
+  panel.append(trackGroup);
+
+  const periodGroup = labelGroup(t('period'));
+  periodGroup.className = 'period-grid';
+  periods.forEach((item, index) => {
+    const number = index + 1;
+    const current = button('', 'period-button', () => {
+      period = number;
+      skill = '';
+      showMenu('period-' + number);
+    });
+    current.id = 'period-' + number;
+    toggle(current, number === period);
+    const step = element('span', 'period-number', number);
+    step.setAttribute('aria-hidden', 'true');
+    current.append(step, element('span', 'period-name', item[language]));
+    const best = getRecord(level.gameId, recordId(number, track), level.length);
+    if (best.score) {
+      const stars = element('span', 'period-stars');
+      stars.setAttribute('role', 'img');
+      showStars(stars, starsFor(best.score, level.length), language);
+      current.append(stars);
+    }
+    periodGroup.append(current);
+  });
+  panel.append(periodGroup);
+
+  const play = section(t('mode'), 'mode-title');
+  const choices = labelGroup(t('mode'));
+  choices.className = 'mode-grid';
+  for (const item of modes) {
+    const pick = button('', 'mode-button', () => {
+      mode = item;
+      showMenu('mode-' + item);
+    });
+    pick.id = 'mode-' + item;
+    toggle(pick, item === mode);
+    const icon = element('span', 'mode-icon', modeIcons[item]);
+    icon.setAttribute('aria-hidden', 'true');
+    const label = element('span', 'mode-content');
+    label.append(element('strong', '', t(item)), element('span', 'mode-caption', t(item + 'Copy')));
+    pick.append(icon, label);
+    choices.append(pick);
+  }
+  play.append(choices);
+
+  const actions = element('div', 'start-row');
+  if (mode === 'practice') {
+    const label = element('label', 'skill-field', t('skill'));
+    const select = element('select');
+    select.id = 'skill';
+    const choices = [['', { [language]: t('allSkills') }], ...skillsFor(level.index, period, track)];
+    for (const [value, title] of choices) {
+      const option = element('option', '', title[language]);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = skill;
+    select.addEventListener('change', () => { skill = select.value; });
+    label.append(select);
+    actions.append(label);
+  }
+  if (mode === 'challenge' && level.index >= 2) {
+    const label = element('label', 'timer-field');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = timed;
+    checkbox.addEventListener('change', () => { timed = checkbox.checked; });
+    label.append(checkbox, document.createTextNode(t('time')));
+    actions.append(label);
+  }
+  const start = button(t('start'), 'button button-primary play-button', startSession);
+  start.id = 'start';
+  actions.append(start);
+  play.append(actions);
+  screen.replaceChildren(panel, play);
+  if (focus) byId(focus)?.focus();
+}
+
+function stopClock() {
+  clearInterval(interval);
+  interval = undefined;
+}
+
+function startSession() {
+  stopClock();
+  session = {
+    questions: buildSession(level.index, period, track, mode, skill, level.length),
+    responses: [],
+    index: 0,
+    selected: undefined,
+    draft: '',
+    started: performance.now(),
+    timed: timed && mode === 'challenge' && level.index >= 2,
+    done: false,
+  };
+  showQuestion(true);
+}
+
+function returnToMenu() {
+  stopClock();
+  session = null;
+  showMenu('start');
+}
+
+function seconds() {
+  return Math.floor((performance.now() - session.started) / 1000);
+}
+
+function clock(value) {
+  return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+}
+
+function renderVisual(visual) {
+  const box = element('div', 'math-visual');
+  const { groups, style, total } = visual;
+  box.dataset.layout = style;
+  box.setAttribute('role', 'img');
+  const description = visual.style === 'crossed'
+    ? strings().dots(total) + ' − ' + strings().dots(groups[1])
+    : groups.map(strings().dots).join(' + ');
+  box.setAttribute('aria-label', t('colourGroups') + ' · ' + (total ? strings().slots(total) + ' · ' : '') + description);
+  if (style === 'frame') {
+    box.style.setProperty('--columns', total > 5 ? 5 : total);
+    for (let i = 0; i < total; i++) box.append(element('span', i < groups[0] ? 'dot cell filled' : 'dot cell'));
+    return box;
+  }
+  groups.forEach((amount, index) => {
+    const group = element('div', 'dot-group');
+    group.dataset.amount = amount;
+    group.classList.toggle('second', index === 1);
+    for (let i = 0; i < amount; i++) group.append(element('span', 'dot filled'));
+    box.append(group);
+  });
+  return box;
+}
+
+function listenTo(question) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(question.prompt[language] + ' ' + (question.display?.[language] || ''));
+  utterance.lang = language === 'fr' ? 'fr-FR' : 'en-GB';
+  utterance.rate = 0.85;
+  window.speechSynthesis.speak(utterance);
+}
+
+function updateChoiceButtons(container, buttons, question) {
+  const feedback = session.responses[session.index];
+  for (const option of buttons) {
+    toggle(option.node, session.selected === option.value);
+    if (feedback) {
+      option.node.disabled = true;
+      option.node.classList.toggle('correct-choice', option.value === question.answer && mode !== 'review');
+      option.node.classList.toggle('wrong-choice', option.value === feedback.value && !feedback.correct && mode !== 'review');
+    }
+  }
+  container.classList.toggle('answered', Boolean(feedback));
+}
+
+function showQuestion(focusPrompt = false) {
+  stopClock();
+  const question = session.questions[session.index];
+  const response = session.responses[session.index];
+  const panel = element('section', 'question-panel mission-panel');
+  const header = element('div', 'question-top');
+  const details = element('div', 'progress-info');
+  const progress = strings().progress(session.index + 1, level.length);
+  const context = element('p', 'question-context', periods[period - 1][language] + ' · ' + t(mode));
+  const progressBar = element('progress');
+  progressBar.max = level.length;
+  progressBar.value = session.index + (response ? 1 : 0);
+  progressBar.setAttribute('aria-label', progress);
+  details.append(context, element('span', 'question-count', progress), progressBar);
+  header.append(details);
+  if (session.timed) {
+    const timer = element('span', 'timer', clock(session.finished ?? seconds()));
+    timer.setAttribute('aria-label', t('totalTime'));
+    header.append(timer);
+    if (session.finished === undefined) interval = setInterval(() => text(timer, clock(seconds())), 250);
+  }
+  header.append(button(t('change'), 'plain-button leave', returnToMenu));
+  panel.append(header);
+
+  const puzzle = element('div', 'puzzle');
+  const heading = element('h2', 'prompt', question.prompt[language]);
+  heading.tabIndex = -1;
+  puzzle.append(heading);
+  if (question.visual) puzzle.append(renderVisual(question.visual));
+  if (question.display) puzzle.append(element('p', 'math-display', question.display[language]));
+  if (level.index <= 1 && window.speechSynthesis) {
+    const speak = button('🔊', 'listen', () => listenTo(question));
+    speak.setAttribute('aria-label', t('listen'));
+    puzzle.append(speak);
+  }
+  panel.append(puzzle);
+
+  const form = element('form', 'answer-form');
+  const buttons = [];
+  let optionBox;
+  let input;
+  if (question.choices) {
+    optionBox = labelGroup(t('answer'));
+    optionBox.className = 'answers';
+    for (const option of question.choices) {
+      const name = optionLabel(question, option.value, language);
+      const choice = button(name, 'answer-choice', () => {
+        session.selected = option.value;
+        if (level.index <= 1) {
+          submitAnswer(option.value);
+        } else {
+          updateChoiceButtons(optionBox, buttons, question);
+          submit.disabled = false;
+        }
+      });
+      if (name.length > 14) choice.classList.add('word-choice');
+      buttons.push({ node: choice, value: option.value });
+      optionBox.append(choice);
+    }
+    updateChoiceButtons(optionBox, buttons, question);
+    form.append(optionBox);
+  } else {
+    const label = element('label', 'input-label', t('answer'));
+    input = element('input', 'numeric-answer');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    input.value = session.draft;
+    input.disabled = Boolean(response);
+    input.addEventListener('input', () => { session.draft = input.value; });
+    label.append(input);
+    form.append(label);
+  }
+
+  const feedback = element('div', 'feedback');
+  feedback.setAttribute('role', 'status');
+  const controls = element('div', 'answer-controls');
+  const submit = element('button', 'button button-primary', t('check'));
+  submit.type = 'submit';
+  submit.disabled = Boolean(question.choices) && session.selected === undefined;
+  if (response) {
+    const label = response.correct ? t('correct')
+      : response.value === null ? t('missed')
+        : t('incorrect') + ' ' + optionLabel(question, question.answer, language) + '.';
+    text(feedback, mode === 'review' ? t('answered') : label);
+    if (mode !== 'review') {
+      feedback.classList.add(response.correct ? 'good' : 'revise');
+      if (mode === 'practice') feedback.append(element('p', 'tip', question.explanation[language]));
+    }
+    const more = button(session.index + 1 === level.length ? t('finish') : t('next'),
+      'button button-primary', advance);
+    more.id = 'next';
+    controls.append(more);
+  } else {
+    if (!question.choices || level.index > 1) controls.append(submit);
+    controls.append(button(t('skip'), 'plain-button skip', () => submitAnswer(null)));
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (response) return;
+    const value = input ? parseNumber(input.value, language) : session.selected;
+    if (value === null || value === undefined) {
+      text(feedback, t('retry'));
+      input?.focus();
+      return;
+    }
+    submitAnswer(value);
+  });
+  form.append(feedback, controls);
+  panel.append(form);
+  screen.replaceChildren(panel);
+  if (response) byId('next').focus();
+  else if (focusPrompt) heading.focus();
+}
+
+function submitAnswer(value) {
+  if (session.responses[session.index]) return;
+  const current = session.questions[session.index];
+  session.responses.push({ value, correct: value === current.answer });
+  if (session.index + 1 === level.length) session.finished = seconds();
+  showQuestion();
+}
+
+function advance() {
+  if (session.index + 1 === level.length) {
+    stopClock();
+    session.done = true;
+    session.score = session.responses.filter(response => response.correct).length;
+    if (mode === 'challenge') {
+      const id = recordId(period, track);
+      const best = getRecord(level.gameId, id, level.length);
+      if (session.score > best.score ||
+          (session.score > 0 && session.score === best.score && session.timed &&
+            (best.seconds === null || session.finished < best.seconds))) {
+        session.record = saveRecord(level.gameId, id, level.length, session.score, session.timed ? session.finished : null);
+      }
+    }
+    showResults();
+    return;
+  }
+  session.index++;
+  session.selected = undefined;
+  session.draft = '';
+  showQuestion(true);
+}
+
+function showResults() {
+  const panel = section(t('summary'), 'result-title');
+  panel.classList.add('result-panel');
+  panel.append(element('p', 'result-score', strings().score(session.score, level.length)));
+  if (mode === 'challenge') {
+    const stars = element('p', 'result-stars');
+    stars.setAttribute('role', 'img');
+    showStars(stars, starsFor(session.score, level.length), language);
+    panel.append(stars);
+    const best = getRecord(level.gameId, recordId(period, track), level.length);
+    if (best.score) panel.append(element('p', 'personal-best', (session.record ? t('newRecord') : t('record')) +
+      ' · ' + strings().score(best.score, level.length) + (best.seconds === null ? '' : ' · ' + clock(best.seconds))));
+  }
+  if (session.timed) panel.append(element('p', 'personal-best', t('totalTime') + ' · ' + clock(session.finished)));
+
+  if (mode !== 'challenge') {
+    const area = element('section', 'area-results');
+    area.append(element('h3', '', t('byCategory')));
+    const list = element('ul');
+    strings().categories.forEach((name, index) => {
+      const results = session.responses.filter((_, i) => session.questions[i].category === index + 1);
+      if (results.length) {
+        const correct = results.filter(result => result.correct).length;
+        const row = element('li');
+        row.append(element('span', '', name), element('strong', '', strings().score(correct, results.length)));
+        list.append(row);
+      }
+    });
+    area.append(list);
+    panel.append(area);
+  }
+
+  const corrections = element('details', 'corrections');
+  corrections.append(element('summary', '', t('corrections')));
+  const list = element('ol');
+  session.questions.forEach((question, index) => {
+    const response = session.responses[index];
+    const entry = element('li');
+    entry.className = response.correct ? 'good' : 'revise';
+    const questionText = question.display?.[language] ?? question.prompt[language];
+    entry.append(element('strong', '', questionText));
+    if (question.visual) entry.append(renderVisual(question.visual));
+    entry.append(element('p', '', (response.correct ? '✓ ' : '✗ ') + t('answer') + ' · ' +
+      (response.value === null ? t('noAnswer') : optionLabel(question, response.value, language))));
+    if (!response.correct) entry.append(element('p', '', t('correctAnswer') + ' · ' + optionLabel(question, question.answer, language)));
+    entry.append(element('p', 'tip', question.explanation[language]));
+    list.append(entry);
+  });
+  corrections.append(list);
+  panel.append(corrections);
+
+  const actions = element('div', 'result-actions');
+  actions.append(button(t('replay'), 'button button-primary', startSession), button(t('change'), 'plain-button', returnToMenu));
+  panel.append(actions);
+  screen.replaceChildren(panel);
+  const heading = byId('result-title');
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
+for (const control of document.querySelectorAll('[data-language]')) {
+  control.addEventListener('click', () => {
+    language = control.dataset.language;
+    setLanguage(language);
+    if (!session && !trackChosen) {
+      track = language;
+      skill = '';
+    }
+    updateHeader();
+    if (!session) showMenu();
+    else if (session.done) showResults();
+    else showQuestion();
+    control.focus();
+  });
+}
+
+byId('favourite').addEventListener('click', () => {
+  toggleFavourite(level.gameId);
+  updateHeader();
+});
+
+updateHeader();
+if (params.get('random') === '1') startSession();
+else showMenu();
