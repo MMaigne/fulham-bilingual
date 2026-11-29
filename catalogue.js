@@ -1,3 +1,4 @@
+import { gameLevels, games as europeGames, gameUrl, roundSize } from './games/europe/config.js';
 import { rounds } from './games/france/data.js?v=2';
 import { levels, periods, tracks, title as mentalTitle, recordId } from './games/mental/config.js';
 
@@ -58,5 +59,13 @@ export const games = [
       id: recordId(index + 1, track),
       total: level.length,
     }))),
+  })),
+  ...Object.entries(europeGames).map(([mode, game]) => ({
+    ...game,
+    subject: 'geo',
+    url: gameUrl(mode),
+    randomUrl: gameUrl(mode, true),
+    image: 'assets/europe-' + mode + '.webp',
+    records: gameLevels(mode).map(id => ({ id, total: roundSize })),
   })),
 ];

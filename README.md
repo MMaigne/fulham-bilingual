@@ -16,6 +16,14 @@ Le jeu Year 6 propose les 13 régions de métropole, 11 villes, les 5 DROM et 4 
 
 Les favoris, la langue et les records sont conservés dans le navigateur.
 
+## Géographie de l’Europe
+
+- **Capitales d’Europe et Drapeaux d’Europe** proposent une découverte pour les Year 5/CM1 et trois niveaux pour les Year 6/CM2. Chaque manche contient dix questions, puis les erreurs peuvent être rejouées.
+- **Défi Europe** associe un drapeau à son pays puis demande de repérer sa capitale sur la carte. Le point est gagné si les deux réponses sont justes au premier essai.
+- Le périmètre suit les 44 États de la région Europe de la [classification M49 de l’ONU](https://unstats.un.org/unsd/methodology/m49/overview), auxquels s’ajoute Chypre pour inclure tous les États de l’Union européenne.
+- La carte exploite les [contours Natural Earth au 1:50 millions](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) et les drapeaux viennent de [Flagpedia](https://flagpedia.net/download). Les fichiers sont hébergés avec le jeu.
+- Pour régénérer la carte, télécharger le [GeoJSON Natural Earth v5.1.2](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson) puis lancer `python3 tools/build_europe_map.py ne_50m_admin_0_countries.geojson`.
+
 ## Ajouter un jeu
 
 1. Créer la page d’entrée du jeu, puis placer ses scripts, ses styles et ses données dans un dossier dédié sous `games/`.
