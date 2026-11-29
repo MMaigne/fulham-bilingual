@@ -560,12 +560,24 @@ const templates = {
     const exact = Math.random() < 0.5;
     const options = [choice('exact', pair('Un calcul exact', 'An exact calculation')),
       choice('estimate', pair('Un ordre de grandeur', 'An estimate'))];
-    const prompt = exact ? pair('Tu partages £48 entre 3 élèves. Comment trouver le montant à donner à chacun ?',
-      'You share £48 between 3 pupils. How do you find the amount to give each?')
-      : pair('Deux achats coûtent £29,95 et £19,80. Comment vérifier rapidement si £60 suffisent ?',
-        'Two items cost £29.95 and £19.80. How can you quickly check whether £60 is enough?');
-    return task(prompt, null, exact ? 'exact' : 'estimate',
-      exact ? equation(48, '÷', 3, '=', 16) : equation(30, '+', 20, '≈', 50, '<', 60), { options });
+    if (exact) {
+      const pupils = rand(3, 8);
+      const share = rand(4, 18);
+      const total = pupils * share;
+      const prompt = pair(`Tu partages £${total} entre ${pupils} élèves. Comment trouver le montant exact pour chacun ?`,
+        `You share £${total} between ${pupils} pupils. How do you find the exact amount for each pupil?`);
+      return task(prompt, null, 'exact', equation(total, '÷', pupils, '=', share), { options });
+    }
+    const firstCeiling = rand(2, 7) * 10;
+    const secondCeiling = rand(2, 7) * 10;
+    const first = clean(firstCeiling - rand(5, 499) / 100);
+    const second = clean(secondCeiling - rand(5, 499) / 100);
+    const upperBound = firstCeiling + secondCeiling;
+    const budget = upperBound + rand(1, 3) * 10;
+    const prompt = pair(`Deux achats coûtent £${format(first, 'fr')} et £${format(second, 'fr')}. Comment savoir rapidement si £${budget} suffisent ?`,
+      `Two items cost £${format(first, 'en')} and £${format(second, 'en')}. How can you quickly tell if £${budget} is enough?`);
+    const explanation = equation(first, '<', firstCeiling, '·', second, '<', secondCeiling, '·', firstCeiling, '+', secondCeiling, '=', upperBound, '<', budget);
+    return task(prompt, null, 'estimate', explanation, { options });
   },
 };
 
