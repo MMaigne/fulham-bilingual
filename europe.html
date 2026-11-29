@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Jeux bilingues sur les capitales et les drapeaux d’Europe pour les CM1 et CM2.">
+  <title>Géographie de l’Europe | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/europe/game.css">
+  <script type="module" src="games/europe/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </div></header>
+
+  <main class="shell europe-page">
+    <nav class="europe-breadcrumb" aria-label="Navigation">
+      <a href="./" id="home-link">Tous les jeux</a><span aria-hidden="true">/</span><span id="subject">Géographie</span>
+    </nav>
+    <h1 id="title" tabindex="-1">Géographie de l’Europe</h1>
+    <p class="europe-description" id="description"></p>
+
+    <section id="menu" class="europe-menu" aria-labelledby="menu-title">
+      <h2 id="menu-title"></h2>
+      <div id="levels" class="europe-levels"></div>
+    </section>
+
+    <section id="quiz" class="europe-quiz" aria-labelledby="question" hidden>
+      <aside class="europe-status">
+        <div class="europe-status-row">
+          <p id="progress-label"></p>
+          <button class="plain-button" type="button" id="back"></button>
+        </div>
+        <progress id="progress" value="0" max="10" aria-labelledby="progress-label"></progress>
+      </aside>
+      <div class="europe-quiz-body">
+        <h2 id="question" tabindex="-1"></h2>
+        <p class="europe-instruction" id="instruction" hidden></p>
+        <div id="prompt-flag" hidden></div>
+        <figure class="europe-map" id="map-panel" aria-labelledby="map-caption" hidden>
+          <svg id="map" viewBox="0 0 900 640" aria-hidden="true"></svg>
+          <figcaption id="map-caption"></figcaption>
+        </figure>
+        <div class="europe-answers" id="answers"></div>
+        <form class="europe-input-form" id="answer-form" hidden>
+          <label class="visually-hidden" id="answer-label" for="capital"></label>
+          <input type="text" id="capital" maxlength="60" required autocomplete="off" spellcheck="false">
+          <button class="button button-primary" id="submit" type="submit"></button>
+        </form>
+        <div id="feedback" class="europe-feedback" role="status"></div>
+        <div id="comparison" class="europe-comparison" hidden></div>
+        <button class="button button-primary" id="next" type="button" hidden></button>
+      </div>
+    </section>
+
+    <section class="europe-results" id="results" aria-labelledby="results-title" hidden>
+      <span class="stars europe-stars" id="result-stars" role="img"></span>
+      <h2 id="results-title" tabindex="-1"></h2>
+      <p id="results-score"></p>
+      <p id="results-record"></p>
+      <div class="europe-result-actions">
+        <button class="button button-primary" type="button" id="again"></button>
+        <button class="button button-secondary" type="button" id="review"></button>
+        <button class="button button-secondary" type="button" id="other-language"></button>
+        <button class="plain-button" type="button" id="results-back"></button>
+      </div>
+    </section>
+
+    <nav class="europe-more" id="more-games" aria-label="Autres jeux"></nav>
+    <noscript>Active JavaScript pour jouer. / Enable JavaScript to play.</noscript>
+    <footer class="site-footer europe-credit">
+      <span id="credit"></span>
+      <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/">Natural Earth</a>
+      <a href="https://flagpedia.net/">Flagpedia</a>
+    </footer>
+  </main>
+</body>
+</html>
