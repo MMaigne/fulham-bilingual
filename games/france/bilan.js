@@ -8,7 +8,9 @@ const copy = {
   fr: {
     title: 'Bilan de géographie', game: 'Explore la France', ready: 'Prêt pour le bilan ?',
     instructions: total => total + ' questions sur les régions, les villes, les DROM et les mers. Une réponse par question, sans indice.',
-    noLink: 'Ouvre le lien de bilan donné par ton enseignant.', name: 'Prénom et nom',
+    unavailable: 'Le bilan est indisponible pour le moment.', name: 'Prénom et nom',
+    codeLabel: 'Code ou lien de classe', codeHelp: 'Utilise le code ou le lien donné par ton enseignant.',
+    invalidCode: 'Vérifie le code ou colle le lien de bilan complet.',
     private: 'Ton prénom, ton nom et tes résultats seront transmis à ton enseignant quand tu cliqueras sur Envoyer.',
     start: 'Commencer', next: 'Valider la réponse', numbers: 'Répondre par numéro', place: 'Repère ',
     progress: 'Progression', choose: 'Sélectionne un repère, puis valide ta réponse.',
@@ -20,7 +22,9 @@ const copy = {
   en: {
     title: 'Geography assessment', game: 'Explore France', ready: 'Ready for the assessment?',
     instructions: total => total + ' questions on regions, cities, overseas territories and seas. One answer per question, without hints.',
-    noLink: 'Open the assessment link your teacher gave you.', name: 'First name and surname',
+    unavailable: 'The assessment is currently unavailable.', name: 'First name and surname',
+    codeLabel: 'Class code or link', codeHelp: 'Use the code or link your teacher gave you.',
+    invalidCode: 'Check the code or paste the full assessment link.',
     private: 'Your name and results will be sent to your teacher when you click Submit.',
     start: 'Start', next: 'Confirm answer', numbers: 'Answer by number', place: 'Marker ',
     progress: 'Progress', choose: 'Select a marker, then confirm your answer.',
@@ -32,12 +36,15 @@ const copy = {
 };
 
 const roundIds = Object.keys(rounds);
-const accessCode = new URLSearchParams(location.hash.slice(1)).get('bilan') ?? '';
-const ready = Boolean(assessmentEndpoint) && /^[A-Za-z0-9_-]{16,80}$/.test(accessCode);
+const classCodePattern = /^[A-Za-z0-9_-]{16,80}$/;
+const linkCode = new URLSearchParams(location.hash.slice(1)).get('bilan') ?? '';
+let accessCode = classCodePattern.test(linkCode) ? linkCode : '';
+const configured = Boolean(assessmentEndpoint);
 const total = Object.values(rounds).reduce((sum, round) => sum + round.places.length, 0);
 const startForm = byId('assessment-start');
 const startPanel = startForm.closest('section');
 const nameInput = byId('student-name');
+const codeInput = byId('class-code');
 const board = byId('assessment-board');
 const confirm = byId('confirm-answer');
 const results = byId('assessment-results');
@@ -46,6 +53,19 @@ const submit = byId('assessment-submit');
 let language = getLanguage();
 let attempt;
 let targets;
+
+function readClassCode(value) {
+  const input = value.trim();
+  if (classCodePattern.test(input)) return input;
+  try {
+    const link = new URL(input);
+    if (link.origin !== location.origin || link.pathname !== location.pathname) return '';
+    const code = new URLSearchParams(link.hash.slice(1)).get('bilan') ?? '';
+    return classCodePattern.test(code) ? code : '';
+  } catch {
+    return '';
+  }
+}
 
 function shuffle(places) {
   const shuffled = [...places];
@@ -66,11 +86,12 @@ function updateLanguage() {
   document.title = strings.title + ' | Fulham Bilingual';
   for (const [id, key] of Object.entries({
     'assessment-title': 'title', 'back-to-game': 'game', 'start-title': 'ready',
+    'class-code-label': 'codeLabel', 'class-code-help': 'codeHelp',
     'name-label': 'name', 'assessment-privacy': 'private', 'start-button': 'start',
     'confirm-answer': 'next', 'number-label': 'numbers', 'assessment-instruction': 'choose',
     'assessment-result-title': 'end', 'submit-button': 'send', 'receipt-tab': 'receiptTab',
   })) text(byId(id), strings[key]);
-  text(byId('start-info'), ready ? strings.instructions(total) : strings.noLink);
+  text(byId('start-info'), configured ? strings.instructions(total) : strings.unavailable);
   byId('assessment-progress').setAttribute('aria-label', strings.progress);
   if (attempt && attempt.index < total) showQuestion(true);
 }
@@ -138,11 +159,22 @@ function showQuestion(redraw) {
   progress.value = attempt.index;
 }
 
-startForm.hidden = !ready;
+startForm.hidden = !configured;
+byId('class-access').hidden = Boolean(accessCode);
+codeInput.required = !accessCode;
 submit.action = assessmentEndpoint;
 startForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (!ready || attempt) return;
+  if (!configured || attempt) return;
+  if (!accessCode) {
+    accessCode = readClassCode(codeInput.value);
+    if (!accessCode) {
+      codeInput.setCustomValidity(copy[language].invalidCode);
+      codeInput.reportValidity();
+      return;
+    }
+    codeInput.value = '';
+  }
   attempt = {
     id: crypto.randomUUID(), index: 0, selected: null,
     questions: roundIds.flatMap(topic => shuffle(rounds[topic].places).map(place => ({ topic, place }))),
@@ -154,7 +186,9 @@ startForm.addEventListener('submit', event => {
   question.focus();
 });
 
-nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+for (const input of [nameInput, codeInput]) {
+  input.addEventListener('input', () => input.setCustomValidity(''));
+}
 
 confirm.addEventListener('click', () => {
   if (!attempt?.selected) return;
@@ -173,7 +207,7 @@ confirm.addEventListener('click', () => {
 });
 
 submit.addEventListener('submit', event => {
-  if (!ready || attempt?.index !== total) {
+  if (!configured || !accessCode || attempt?.index !== total) {
     event.preventDefault();
     return;
   }
@@ -195,6 +229,7 @@ for (const button of document.querySelectorAll('[data-language]')) {
     language = button.dataset.language;
     setLanguage(language);
     nameInput.setCustomValidity('');
+    codeInput.setCustomValidity('');
     updateLanguage();
   });
 }

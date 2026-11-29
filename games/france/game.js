@@ -1,6 +1,6 @@
 import { getLanguage, getRecord, saveRecord, setLanguage, starsFor } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
-import { copy } from './copy.js?v=2';
+import { copy } from './copy.js?v=3';
 import { placeDetail, rounds } from './data.js?v=2';
 import { drawInset, drawMap } from './map.js?v=2';
 
@@ -9,6 +9,7 @@ const modeIcons = { learn: '◇', practice: '◎', challenge: '★' };
 const labels = {
   'home-link': 'home', 'subject-label': 'subject', 'game-title': 'title', 'restart-text': 'restart',
   'numbers-label': 'numbers', 'record-label': 'record', 'play-again': 'playAgain', 'credit-label': 'credit',
+  'assessment-link-text': 'assessment',
 };
 const roundIds = Object.keys(rounds);
 const random = new URLSearchParams(location.search).get('random') === '1';
@@ -285,6 +286,7 @@ createChoices(nodes.modes, Object.entries(modeIcons), modeButtons, id => {
   mode = id;
   start();
 }, 'mode-button');
+nodes.modes.append(byId('assessment-link'));
 for (const button of document.querySelectorAll('[data-language]')) {
   button.addEventListener('click', () => {
     language = button.dataset.language;

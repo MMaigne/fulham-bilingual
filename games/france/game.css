@@ -22,8 +22,8 @@
 .option-icon[data-option=drom] { background: #ffeab9; color: #785003; }
 .option-icon[data-option=seas] { background: #daedff; color: #235f91; }
 .mode-line { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .25rem; }
-.mode-options { display: flex; gap: .3rem; max-width: 100%; }
-.mode-button { min-height: 2.75rem; font-size: .91rem; border-radius: .65rem; }
+.mode-options { display: flex; flex-wrap: wrap; gap: .3rem; max-width: 100%; }
+.mode-button { min-height: 2.75rem; font-size: .91rem; border-radius: .65rem; text-decoration: none; }
 .mode-button .option-icon { flex: 0 0 auto; height: auto; background: none; color: var(--primary); }
 .restart { white-space: nowrap; font-size: .9rem; }
 .restart span:first-child { font-size: 1.22rem; line-height: 1; }

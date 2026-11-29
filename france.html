@@ -7,8 +7,8 @@
   <meta name="description" content="Carte interactive bilingue de la France et des DROM pour le CM2 / Year 6.">
   <title>Explore la France | Fulham Bilingual</title>
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="games/france/game.css?v=2">
-  <script type="module" src="games/france/game.js?v=2"></script>
+  <link rel="stylesheet" href="games/france/game.css?v=3">
+  <script type="module" src="games/france/game.js?v=3"></script>
 </head>
 <body>
   <header class="site-header"><div class="shell topbar">
@@ -26,7 +26,11 @@
     <section class="game-controls" aria-label="Choix du jeu" id="game-controls">
       <div id="topics" class="topic-options" role="group" aria-label="Thème"></div>
       <div class="mode-line">
-        <div id="modes" class="mode-options" role="group" aria-label="Mode de jeu"></div>
+        <div id="modes" class="mode-options" role="group" aria-label="Mode de jeu">
+          <a class="mode-button" href="bilan-france.html" id="assessment-link">
+            <span class="option-icon" aria-hidden="true">✓</span><span id="assessment-link-text">Bilan</span>
+          </a>
+        </div>
         <button class="plain-button restart" type="button" id="restart" hidden><span aria-hidden="true">↻</span><span id="restart-text">Recommencer</span></button>
       </div>
     </section>

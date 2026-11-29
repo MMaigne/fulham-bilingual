@@ -8,8 +8,9 @@
 }
 .assessment-panel h2 { margin-bottom: .5rem; }
 #assessment-start, #assessment-submit { display: grid; gap: .6rem; margin-top: 1rem; }
-#name-label { font-weight: 800; }
-#student-name {
+.class-access { display: grid; gap: .35rem; }
+#name-label, #class-code-label { font-weight: 800; }
+#student-name, #class-code {
   width: 100%;
   min-height: 2.75rem;
   padding: .5rem .7rem;
@@ -18,8 +19,8 @@
   color: inherit;
   font: inherit;
 }
-#student-name:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-#assessment-privacy, #receipt-tab { color: var(--muted); font-size: .92rem; }
+#student-name:focus-visible, #class-code:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#assessment-privacy, #receipt-tab, #class-code-help { color: var(--muted); font-size: .92rem; }
 #assessment-start button, #assessment-submit button { justify-self: start; }
 #assessment-board { margin-bottom: 1.5rem; }
 #assessment-board .answer-number.is-selected, #assessment-board .map-inset.is-selected {
