@@ -1,0 +1,128 @@
+:root {
+  color-scheme: light;
+  --ink: #17234a;
+  --muted: #4f5b7c;
+  --line: #dce0f2;
+  --paper: #fff;
+  --background: #f5f5ff;
+  --primary: #4338b8;
+  --primary-dark: #312a91;
+  --soft: #eeedff;
+  --yellow: #ffdb73;
+  --green: #11714e;
+  --red: #a62844;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--background);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+[hidden] { display: none !important; }
+button, a { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+a { color: var(--primary-dark); }
+button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #6651df;
+  outline-offset: 3px;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.14; letter-spacing: -.025em; }
+.shell { width: min(100% - 3rem, 73rem); margin-inline: auto; }
+.site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); font-size: 1.12rem; letter-spacing: -.03em; font-weight: 700; }
+.brand strong { color: var(--primary); }
+.brand-mark { display: grid; flex-shrink: 0; place-items: center; width: 2.3rem; aspect-ratio: 1; border-radius: .75rem; background: var(--primary); color: white; font-weight: 900; font-size: 1.4rem; }
+.language-toggle, .catalogue-tabs { display: inline-flex; background: var(--soft); border-radius: .75rem; padding: .16rem; }
+.language-toggle button, .catalogue-tabs button { border: 0; background: transparent; color: var(--muted); border-radius: .62rem; font-size: .88rem; font-weight: 800; min-width: 2.6rem; min-height: 2.6rem; padding: .4rem .68rem; }
+.language-toggle [aria-pressed=true], .catalogue-tabs [aria-pressed=true] { background: var(--paper); color: var(--primary-dark); box-shadow: 0 1px 3px #28236524; }
+.button, .plain-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  color: var(--primary-dark); min-height: 2.75rem; border: 0; border-radius: .75rem;
+  padding: .6rem 1rem; text-decoration: none; font-weight: 800; text-align: center;
+}
+.button-primary { background: var(--primary); color: white; }
+.button-primary:hover { background: var(--primary-dark); }
+.button-yellow { background: var(--yellow); color: var(--ink); }
+.button-yellow:not(:disabled):hover { background: #ffe69f; }
+.plain-button { background: transparent; padding-inline: .65rem; }
+.plain-button:hover { background: var(--soft); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.home { padding-block-start: 1.75rem; }
+.home-hero {
+  min-height: 10.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: 1.8rem clamp(1.1rem, 4.1vw, 3.2rem);
+  border-radius: 1.4rem; color: white; background: #4133a4;
+  background-image: radial-gradient(ellipse at 90% 105%, #6a58ce 0%, transparent 60%);
+}
+.home-hero h1 { font-size: clamp(2.15rem, 5.4vw, 3.45rem); font-weight: 900; }
+.home-hero p { margin-top: .45rem; color: #efebff; }
+.home-hero .button { flex-shrink: 0; }
+.home-hero .button > span:first-child { font-size: 1.4rem; line-height: 1; }
+.catalogue-layout { display: grid; grid-template-columns: 15.2rem minmax(0, 1fr); align-items: start; gap: 1.4rem; margin-top: 1.4rem; }
+.filters {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 1.16rem; padding: 1rem;
+}
+.filter-heading, .catalogue-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .35rem; flex-wrap: wrap; }
+.filter-heading h2 { font-size: 1.14rem; }
+.filter-heading .plain-button { font-size: .89rem; margin-block: -.38rem; }
+.filters fieldset { border: 0; min-width: 0; margin: .9rem 0 0; padding: 0; }
+.filters legend { padding: 0; margin-bottom: .45rem; color: var(--muted); font-weight: 800; font-size: .89rem; }
+.year-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; }
+.year-options button, .subject-options button { min-height: 2.75rem; border: 1px solid var(--line); border-radius: .65rem; background: #f8f8ff; color: var(--ink); padding: .3rem .55rem; font-size: .91rem; font-weight: 700; }
+.year-options button:hover, .subject-options button:hover { border-color: var(--primary); }
+.year-options [aria-pressed=true], .subject-options [aria-pressed=true] { background: var(--soft); border-color: var(--primary); color: var(--primary-dark); }
+.subject-options { display: grid; gap: .25rem; }
+.subject-options button { display: flex; align-items: center; text-align: left; gap: .58rem; border-color: transparent; background: white; }
+.subject-icon { display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; flex-shrink: 0; background: #e3eefb; border-radius: .44rem; font-weight: 900; font-size: .91rem; }
+.subject-icon[data-subject=math], .subject-icon[data-subject=world] { background: #d9f0df; }
+.subject-icon[data-subject=geo], .subject-icon[data-subject=history] { background: #ffebbd; }
+.subject-icon[data-subject=en], .subject-icon[data-subject=science] { background: #ede0fa; }
+.catalogue-toolbar { margin-bottom: .9rem; }
+.catalogue-toolbar h2 { font-size: clamp(1.38rem, 3vw, 1.85rem); }
+.game-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .9rem; }
+.game-card {
+  display: grid; grid-template-columns: 1fr; overflow: hidden; width: 100%;
+  border: 1px solid var(--line); border-radius: 1.16rem; background: var(--paper);
+  box-shadow: 0 3px 18px #2d326109;
+}
+.game-card:only-child { grid-template-columns: minmax(9rem, .85fr) minmax(0, 1.15fr); }
+.game-cover { width: 100%; min-height: 11rem; height: 100%; object-fit: cover; background: #d8effd; }
+.game-card:not(:only-child) .game-cover { height: 9rem; }
+.card-content { display: flex; flex-direction: column; gap: .55rem; padding: 1.15rem; }
+.card-subject { font-size: .86rem; color: var(--primary-dark); font-weight: 800; }
+.card-content h3 { font-size: clamp(1.25rem, 2.7vw, 1.75rem); }
+.card-copy { color: var(--muted); font-size: .96rem; }
+.card-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: auto; padding-top: .2rem; }
+.favourite-button {
+  display: grid; place-items: center; width: 2.75rem; aspect-ratio: 1; padding: 0;
+  border: 1px solid var(--line); border-radius: .75rem; background: white; color: var(--primary-dark);
+  font-size: 1.45rem; line-height: 1;
+}
+.favourite-button:hover, .favourite-button[aria-pressed=true] { background: #fceaf4; color: #a1285c; }
+.card-stars, .stars { color: #875400; letter-spacing: .11em; font-weight: 900; white-space: nowrap; }
+.empty { background: var(--paper); border: 1px dashed #b9bfdf; border-radius: 1rem; padding: 1.2rem; color: var(--muted); }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; border-top: 1px solid var(--line); margin-top: 1.5rem; padding-block: 1rem; font-size: .9rem; color: var(--muted); }
+@media (max-width: 50rem) {
+  .shell { width: calc(100% - 2rem); }
+  .catalogue-layout { grid-template-columns: 11.35rem minmax(0, 1fr); gap: .85rem; }
+  .filters { padding: .7rem; }
+}
+@media (max-width: 36rem) {
+  .shell { width: calc(100% - 1.35rem); }
+  .topbar { min-height: 3.65rem; }
+  .brand { font-size: 1rem; }
+  .brand-mark { width: 2rem; font-size: 1.2rem; }
+  .home { padding-top: .9rem; }
+  .home-hero { border-radius: 1rem; padding-block: 1.2rem; }
+  .catalogue-layout { grid-template-columns: minmax(0, 1fr); margin-top: .8rem; }
+  .year-options, .subject-options { display: flex; flex-wrap: wrap; }
+  .subject-options button { border-color: var(--line); }
+}
+@media (max-width: 25rem) {
+  .game-card:only-child { grid-template-columns: 1fr; }
+  .game-card .game-cover { height: 8rem; min-height: 0; }
+}

@@ -1,2 +1,80 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore la France</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#24304b;font:17px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px}button{font:inherit;cursor:pointer;background:white;color:inherit;border:2px solid #ddd9ef;border-radius:13px;padding:13px;min-height:48px}button:hover,button:focus-visible{border-color:#6653bd}button[aria-pressed=true]{background:#e2d9ff;border-color:#6653bd}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.panel{background:white;padding:22px;border-radius:22px;margin-top:18px}#map{width:100%;max-height:440px;background:#e4f4ff;border-radius:15px}#map circle{cursor:pointer;stroke:#fff;stroke-width:2}#map circle:focus{stroke:#17213b;stroke-width:4}#feedback{min-height:45px;font-weight:bold}a{color:#3949a0} [hidden]{display:none!important}</style><main><a href="index.html">← Accueil / Home</a><h1>🇫🇷 Explore la France</h1><p>Choisis ton défi !</p><div id="topics" class="grid"></div><div class="panel"><div id="modes" class="grid"></div><p id="progress"></p><h2 id="question"></h2><svg id="map" viewBox="0 0 500 480" hidden aria-label="Carte schématique de France"></svg><div id="answers" class="grid"></div><p id="feedback" aria-live="polite"></p><button id="next" hidden>Suivant →</button> <button id="restart">↻ Recommencer</button><p id="record"></p></div></main><script>
-const $=x=>document.getElementById(x),shuffle=a=>[...a].sort(()=>Math.random()-.5);const regions=[['Bretagne',-2.8,48.1,'Rennes'],['Normandie',.1,49.1,'Rouen'],['Hauts-de-France',2.8,50.1,'Lille'],['Île-de-France',2.5,48.7,'Paris'],['Grand Est',5.7,48.6,'Strasbourg'],['Pays de la Loire',-.6,47.4,'Nantes'],['Centre-Val de Loire',1.7,47.5,'Orléans'],['Bourgogne-Franche-Comté',4.8,47.2,'Dijon'],['Nouvelle-Aquitaine',.1,45.1,'Bordeaux'],['Auvergne-Rhône-Alpes',4.7,45.3,'Lyon'],['Occitanie',2.1,43.8,'Toulouse'],['Provence-Alpes-Côte d’Azur',6.1,43.9,'Marseille'],['Corse',9.1,42.2,'Ajaccio']];const cities=[['Paris',2.3522,48.8566],['Lille',3.0573,50.6292],['Strasbourg',7.7521,48.5734],['Lyon',4.8357,45.764],['Marseille',5.3698,43.2965],['Toulouse',1.4442,43.6047],['Bordeaux',-.5792,44.8378],['Nantes',-1.5536,47.2184],['Rennes',-1.6778,48.1173],['Nice',7.262,43.7102]];const seas=[['La Manche',-1.8,50.1],['Mer du Nord',3.2,51.3],['Océan Atlantique',-4.7,45.6],['Mer Méditerranée',5.1,42.1]];const drom=[['Guadeloupe','Antilles'],['Martinique','Antilles'],['Guyane','Amérique du Sud'],['La Réunion','Océan Indien'],['Mayotte','Océan Indien']];const sets={regions,cities,seas,drom};let topic='regions',mode='learn',items=[],i=0,score=0,locked=false,startTime=0;const names={regions:'13 régions',cities:'10 villes',seas:'Mers et océans',drom:'5 DROM'};const modes={learn:'📖 Découvrir',practice:'🎯 Entraînement',challenge:'🏆 Défi'};function buttons(id,dict,selected,fn){$(id).replaceChildren();Object.entries(dict).forEach(([k,v])=>{let b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{fn(k);start()};$(id).append(b)})}function xy(lon,lat){return [40+(lon+5.5)*27,25+(51.6-lat)*40]}function el(tag,attrs){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}const outline=[[-4.8,48.5],[-3.2,48.8],[-1.5,48.6],[-1.8,49.7],[-.9,49.7],[.2,49.4],[1.5,50.1],[1.6,50.9],[2.6,51.1],[4.2,49.9],[5.8,49.5],[7.6,49.0],[7.5,47.6],[6.1,46.4],[7.1,45.9],[6.7,45],[7.5,43.8],[6,43.1],[4.3,43.5],[3.2,43.3],[3.1,42.5],[1.7,42.5],[-.3,42.8],[-1.8,43.3],[-1.2,44.7],[-1.1,46.3],[-2.2,47.2],[-4.6,48.0]];function map(){let m=$('map');m.replaceChildren();m.removeAttribute("hidden");for(let poly of [outline,[[8.6,42.9],[9.5,43],[9.6,42.2],[9.2,41.4],[8.7,41.7],[8.5,42.5]]])m.append(el('polygon',{points:poly.map(p=>xy(...p).join(',')).join(' '),fill:'#e6e7c5',stroke:'#77866c','stroke-width':2}));sets[topic].forEach(p=>{let [x,y]=xy(p[1],p[2]);let c=el('circle',{cx:x,cy:y,r:topic==='cities'?7:10,fill:'#6553b9',tabindex:0,role:'button','aria-label':mode==='learn'?p[0]:'Point '+(sets[topic].indexOf(p)+1)});c.onclick=()=>choose(p,c);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p,c)}};m.append(c);if(mode==='learn'){let t=el('text',{x:x+10,y:y-9,'font-size':11,fill:'#24304b','pointer-events':'none'});t.textContent=p[0];m.append(t)}})}function start(){buttons('topics',names,topic,k=>topic=k);buttons('modes',modes,mode,k=>mode=k);items=shuffle(sets[topic]);i=score=0;startTime=Date.now();render()}function record(){let key='fb-record-'+topic;try{return JSON.parse(localStorage.getItem(key))||0}catch{return 0}}function render(){locked=false;$('next').hidden=true;$('feedback').textContent='';$('answers').replaceChildren();$('map').setAttribute('hidden','');$('record').textContent='Record défi : '+record()+' / '+items.length;if(mode!=='learn'&&i===items.length){let stars=score===items.length?3:score>=items.length*.7?2:1;$('question').textContent='★'.repeat(stars)+' '+score+' / '+items.length;$('progress').textContent='Terminé en '+Math.round((Date.now()-startTime)/1000)+' s';if(mode==='challenge'){try{localStorage.setItem('fb-record-'+topic,JSON.stringify(Math.max(record(),score)))}catch{}$('record').textContent='Record défi : '+record()+' / '+items.length}return}$('progress').textContent=mode==='learn'?'Explore à ton rythme':`${i+1} / ${items.length} · Score : ${score}`;$('question').textContent=mode==='learn'?'Sélectionne un élément':topic==='drom'?'Où se trouve '+items[i][0]+' ?':'Localise : '+items[i][0];if(topic==='drom'){let opts=mode==='learn'?drom.map(p=>p[0]):['Antilles','Amérique du Sud','Océan Indien'];opts.forEach(v=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(mode==='learn')$('feedback').textContent=v+' : '+drom.find(p=>p[0]===v)[1];else answer(v===items[i][1],items[i][1])};$('answers').append(b)})}else map()}function choose(p,c){if(mode==='learn'){$('feedback').textContent=p[0]+(topic==='regions'?' · Ville repère : '+p[3]:'');return}if(locked)return;let ok=p[0]===items[i][0];c.setAttribute('fill',ok?'#218650':'#c44242');if(!ok){let j=sets[topic].indexOf(items[i]);$('map').querySelectorAll('circle')[j].setAttribute('fill','#218650')}answer(ok,items[i][0])}function answer(ok,correct){if(locked)return;locked=true;if(ok)score++;$('feedback').textContent=ok?'Bravo !':'La bonne réponse : '+correct;$('next').hidden=false;$('progress').textContent=`${i+1} / ${items.length} · Score : ${score}`}$('next').onclick=()=>{i++;render()};$('restart').onclick=start;start();</script></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Carte interactive bilingue de la France et des DROM pour le CM2 / Year 6.">
+  <title>Explore la France | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/france/game.css">
+  <script type="module" src="games/france/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </div></header>
+
+  <main class="shell game-page">
+    <nav class="breadcrumbs" aria-label="Navigation"><a href="./" id="home-link">Tous les jeux</a><span aria-hidden="true">/</span><span id="subject-label">Year 6 · Géographie</span></nav>
+    <h1 id="game-title">Explore la France</h1>
+
+    <section class="game-controls" aria-label="Choix du jeu" id="game-controls">
+      <div id="topics" class="topic-options" role="group" aria-label="Thème"></div>
+      <div class="mode-line">
+        <div id="modes" class="mode-options" role="group" aria-label="Mode de jeu"></div>
+        <button class="plain-button restart" type="button" id="restart" hidden><span aria-hidden="true">↻</span><span id="restart-text">Recommencer</span></button>
+      </div>
+    </section>
+
+    <section class="game-board" id="board" aria-labelledby="question">
+      <div class="game-prompt">
+        <p class="eyeline" id="status"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="instruction" class="game-instruction"></p>
+        <progress id="progress" value="0" max="13" aria-label="Progression" hidden></progress>
+      </div>
+      <figure class="map-panel" aria-labelledby="map-caption">
+        <svg id="map" viewBox="0 0 660 545" role="group" aria-labelledby="map-caption"></svg>
+        <div id="insets" class="map-insets" hidden></div>
+        <figcaption id="map-caption">Carte interactive de France métropolitaine</figcaption>
+      </figure>
+      <div class="game-response">
+        <div id="feedback" class="feedback" role="status" aria-atomic="true"></div>
+        <div class="response-actions">
+          <button class="button button-primary" type="button" id="next" hidden>Suivant</button>
+          <button class="plain-button" type="button" id="hint" hidden>Indice</button>
+        </div>
+        <div class="answer-list" id="learn-places" role="group" aria-label="Lieux à explorer"></div>
+        <details id="number-answers" hidden>
+          <summary id="numbers-label">Répondre par numéro</summary>
+          <div id="answer-numbers"></div>
+        </details>
+        <div id="personal-best" class="personal-best" hidden>
+          <span id="record-label">Record du défi</span>
+          <strong id="record"></strong>
+          <span id="record-stars" class="stars" role="img"></span>
+        </div>
+      </div>
+      <section id="results" class="results" aria-labelledby="result-title" hidden>
+        <span id="result-stars" class="stars result-stars" role="img"></span>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result-score"></p>
+        <p id="result-detail"></p>
+        <button class="button button-primary" type="button" id="play-again">Rejouer</button>
+      </section>
+    </section>
+
+    <noscript>Active JavaScript pour utiliser la carte. / Enable JavaScript to use the map.</noscript>
+    <footer class="map-credit" id="map-credit">
+      <span id="credit-label">Sources cartographiques</span>
+      <a href="https://www.data.gouv.fr/datasets/contours-administratifs">IGN / Etalab</a>
+      <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,2 +1,52 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fulham Bilingual – Play!</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f4ff;color:#24304b;font:17px system-ui,sans-serif}header{background:#26365e;color:white;padding:35px 20px;text-align:center}h1{font-size:clamp(28px,6vw,48px);margin:0}main{max-width:1050px;margin:auto;padding:22px}button,a{font:inherit}button{cursor:pointer;border:2px solid transparent;border-radius:16px;padding:16px;background:white;color:inherit;font-weight:650;min-height:54px}button:hover,button:focus-visible{border-color:#6556c7}button[aria-pressed=true]{border-color:#26365e;background:#e1dcff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.panel{background:white;border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 5px 20px #26365e12}.hero{background:#ffdf85;border-radius:22px;padding:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px}.hero h2{margin:0}.game{background:#e3f4ec;border-radius:18px;padding:20px;display:flex;gap:15px;flex-wrap:wrap;align-items:center}.game a{background:#26365e;color:white;padding:13px 20px;border-radius:12px;text-decoration:none}small{display:block;color:#52617a}footer{text-align:center;padding:20px} [hidden]{display:none!important}</style><header><h1>Fulham Bilingual</h1><p>Joue, apprends, explore ! · Play, learn, explore!</p></header><main><div class="hero"><div><h2>À toi de jouer !</h2><p>Explore librement · Explore any year</p></div><button id="surprise">🎲 Surprends-moi ! · Surprise me!</button></div><section class="panel"><h2>Choisis ton niveau · Choose your year</h2><div class="grid" id="years"></div></section><section class="panel"><h2>Choisis ta matière · Choose your subject</h2><div class="grid" id="subjects"></div></section><section class="panel"><h2 id="heading">Jeux disponibles · Available games</h2><button id="all">Tous les jeux · All games</button> <button id="fav">♡ Favoris · Favourites</button><div id="games" style="margin-top:16px"></div></section></main><footer>Sans compte · No account needed</footer><script src="catalogue.js"></script><script>
-const $=x=>document.getElementById(x);let year='',subject='',onlyFav=false;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let fav=read('fb-fav',[]);function choices(id,items,fn){$(id).replaceChildren();items.forEach(([key,label,color])=>{let b=document.createElement('button');b.textContent=label;b.style.background=color||'';b.setAttribute('aria-pressed',String((id==='years'?year:subject)===key));b.onclick=()=>{fn(key);draw()};$(id).append(b)})}function draw(){choices('years',['Reception',...Array.from({length:6},(_,i)=>'Year '+(i+1))].map((x,i)=>[x,x,['#ffe6a7','#d7efc5','#d9ebff','#eadcff','#ffdcd3','#d4f2e9','#f5d9ed'][i]]),x=>{year=year===x?'':x;onlyFav=false});choices('subjects',[['fr','📚 Français / French'],['math','🔢 Maths'],['history','🏰 Histoire / History'],['geo','🌍 Géographie / Geography'],['science','🔬 Sciences / Science'],['en','💬 English'],['world','🌱 Découverte du monde / Exploring the world']],x=>{subject=subject===x?'':x;onlyFav=false});$('games').replaceChildren();let list=CATALOGUE.filter(g=>(!year||g.year===year)&&(!subject||g.subject===subject)&&(!onlyFav||fav.includes(g.id)));if(!list.length)$('games').textContent='De nouveaux jeux arrivent ! · More games coming soon!';list.forEach(g=>{let d=document.createElement('div');d.className='game';let t=document.createElement('div');t.style.flex='1';let h=document.createElement('h3');h.textContent=g.title;let s=document.createElement('small');s.textContent=g.year+' · '+g.description;t.append(h,s);let a=document.createElement('a');a.href=g.url;a.textContent='Jouer / Play';let f=document.createElement('button');f.textContent=fav.includes(g.id)?'♥':'♡';f.setAttribute('aria-label','Favori / Favourite');f.onclick=()=>{fav=fav.includes(g.id)?fav.filter(x=>x!==g.id):[...fav,g.id];save('fb-fav',fav);draw()};d.append(t,a,f);$('games').append(d)})} $('all').onclick=()=>{year=subject='';onlyFav=false;draw()};$('fav').onclick=()=>{year=subject='';onlyFav=!onlyFav;draw()};$('surprise').onclick=()=>{location.href=CATALOGUE[Math.floor(Math.random()*CATALOGUE.length)].url};draw();</script></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Jeux pédagogiques bilingues de Reception à Year 6. Free bilingual learning games.">
+  <title>Fulham Bilingual | Jeux pédagogiques</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="lib/catalogue-page.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </div></header>
+
+  <main class="shell home">
+    <section class="home-hero">
+      <div>
+        <h1 id="hero-title">À toi de jouer !</h1>
+        <p id="hero-copy">Des jeux bilingues de Reception à Year 6.</p>
+      </div>
+      <button type="button" class="button button-yellow" id="surprise"><span aria-hidden="true">⚄</span><span id="surprise-text">Jeu au hasard</span></button>
+    </section>
+
+    <div class="catalogue-layout">
+      <aside class="filters" aria-labelledby="filter-title">
+        <div class="filter-heading"><h2 id="filter-title">Filtres</h2><button type="button" class="plain-button" id="reset-filters" hidden>Effacer</button></div>
+        <fieldset><legend id="year-heading">Niveau</legend><div id="years" class="year-options"></div></fieldset>
+        <fieldset><legend id="subject-heading">Matière</legend><div id="subjects" class="subject-options"></div></fieldset>
+      </aside>
+      <section class="catalogue-results" aria-labelledby="catalogue-title">
+        <div class="catalogue-toolbar">
+          <h2 id="catalogue-title">Les jeux</h2>
+          <div class="catalogue-tabs" role="group" aria-label="Catalogue">
+            <button type="button" id="all" aria-pressed="true">Tous</button>
+            <button type="button" id="fav" aria-pressed="false">♡ Favoris</button>
+          </div>
+        </div>
+        <p class="visually-hidden" id="catalogue-announcement" aria-live="polite"></p>
+        <div id="games" class="game-cards"></div>
+      </section>
+    </div>
+    <noscript>Active JavaScript pour afficher les jeux. / Enable JavaScript to show the games.</noscript>
+  </main>
+  <footer class="shell site-footer"><span>Fulham Bilingual</span><span id="footer-text">Jeux en libre accès · Sans compte</span></footer>
+</body>
+</html>
