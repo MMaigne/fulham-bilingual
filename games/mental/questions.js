@@ -365,8 +365,8 @@ const templates = {
         equation(a * b, '÷', b, '=', a, '·', a * b * scale, '÷', b, '=', '?'),
         a * scale, equation(a, '×', scale, '=', a * scale));
   },
-  distribute(max) {
-    const a = rand(11, +max);
+  distribute(max, min = '11') {
+    const a = rand(+min, +max);
     const b = rand(2, 9);
     const ones = a % 10;
     return operation(a, '×', b, a * b, equation('(', a - ones, '×', b, ')', '+', '(', ones, '×', b, ')', '=', a * b));
@@ -405,11 +405,12 @@ const templates = {
   },
   decimalShift(min, max, direction, precision = '3') {
     const exponent = rand(+min, +max);
-    const multiply = direction !== 'divide' && Math.random() < 0.5;
+    const multiply = direction === 'multiply' || (direction !== 'divide' && Math.random() < 0.5);
     const a = decimals(multiply ? rand(1, +precision) : rand(0, +precision - exponent), 11, 999);
     const power = 10 ** exponent;
     const answer = clean(multiply ? a * power : a / power);
-    return operation(a, multiply ? '×' : '÷', power, answer);
+    const reverse = clean(multiply ? a / power : a * power);
+    return operation(a, multiply ? '×' : '÷', power, answer, undefined, { reverse });
   },
   place(places, exponents) {
     const index = from(exponents);
@@ -435,8 +436,9 @@ const templates = {
       equation(first, sum ? '+' : '×', second, '=', answer),
       { options: [choice(answer), choice(far), choice(answer + difference)] });
   },
-  frac(mode) {
-    const denominator = mode === 'relations' ? pick([4, 8]) : from(mode === '8' ? '2,4,5,8,10' : '2,4,5,10');
+  frac(mode, denominators, scales = '1') {
+    const denominator = mode === 'relations' ? pick([4, 8])
+      : from(denominators ?? (mode === '8' ? '2,4,5,8,10' : '2,4,5,10'));
     const numerator = rand(1, denominator - 1);
     if (mode === 'relations') {
       return task(pair('Complète avec la fraction équivalente.', 'Choose the equivalent fraction.'),
@@ -445,8 +447,12 @@ const templates = {
         { options: [choice(fraction(2 * denominator, 2 * numerator)), choice(fraction(2 * denominator, numerator)),
           choice(fraction(2 * denominator, 2 * numerator + 1))] });
     }
+    const scale = from(scales);
+    const written = fraction(denominator * scale, numerator * scale);
+    const answer = clean(numerator / denominator);
+    const steps = scale === 1 ? [written, '=', answer] : [written, '=', fraction(denominator, numerator), '=', answer];
     return task(pair('Écris cette fraction en décimal.', 'Write this fraction as a decimal.'),
-      show(fraction(denominator, numerator)), clean(numerator / denominator), equation(fraction(denominator, numerator), '=', clean(numerator / denominator)));
+      show(written), answer, equation(...steps));
   },
   bigAdjust(digits) {
     const a = rand(12, 89) * 10 ** (from(digits) - 2) + rand(11, 89);
@@ -459,11 +465,15 @@ const templates = {
     const subtotal = clean(a * b * 2);
     return operation(a, '×', b, clean(a * b), equation(a, '×', b * 2, '=', subtotal, '·', subtotal, '÷', 2, '=', clean(a * b)));
   },
-  percent(mode) {
-    const [p, d, label] = pick([[10, 10, '1/10'], [20, 5, '1/5'], [25, 4, '1/4'], [50, 2, '1/2'], [75, 4, '3/4']]);
+  percent(mode, selection = '10,20,25,50,75', scales = '1') {
+    const eligible = numbers(selection);
+    const [p, d, label] = pick([[10, 10, '1/10'], [20, 5, '1/5'], [25, 4, '1/4'], [50, 2, '1/2'], [75, 4, '3/4']]
+      .filter(([percent]) => eligible.includes(percent)));
     const n = p === 75 ? 3 : 1;
     if (mode === 'equivalent') {
-      const value = Math.random() < 0.5 ? label : clean(p / 100);
+      const decimal = Math.random() < 0.5;
+      const scale = from(scales);
+      const value = decimal ? clean(p / 100) : fraction(d * scale, n * scale);
       return task(pair('Trouve le pourcentage équivalent. Saisis le nombre.', 'Find the equivalent percentage. Enter the number.'),
         equation(value, '=', '? %'), p, equation(label, '=', clean(p / 100), '=', p + ' %'));
     }
@@ -501,9 +511,9 @@ const templates = {
     const a = decimals(2, 10, 90);
     return task(missingNumber, equation(a, '+', '?', '=', 1), clean(1 - a), equation(1, '−', a, '=', clean(1 - a)));
   },
-  decimalPair(places, sum) {
-    const a = decimals(+places, 11, 99);
-    const b = decimals(+places, 11, 99);
+  decimalPair(places, sum, min = '11', max = '99') {
+    const a = decimals(+places, +min, +max);
+    const b = decimals(+places, +min, +max);
     return sum || Math.random() < 0.5 ? addOrSubtract(a, b, '+')
       : addOrSubtract(Math.max(a, b), Math.min(a, b), '−');
   },

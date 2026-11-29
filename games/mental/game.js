@@ -4,18 +4,22 @@ import { levels, periods, recordId, title, tracks } from './config.js';
 import { copy } from './copy.js';
 import { format, optionLabel, parseNumber } from './questions.js';
 import { buildSession, skillsFor } from './session.js';
+import { createIntelligentMaths, skillHint, skillTitle } from './intelligent.js';
 
 const params = new URLSearchParams(location.search);
 const level = levels.find(item => item.slug === params.get('level')) ?? levels[0];
 const initialPeriod = Number(params.get('period'));
-const modes = ['practice', 'challenge', 'review'];
-const modeIcons = { practice: '✎', challenge: '⚡', review: '✓' };
+const hasIntelligentMode = level.index === 6;
+const intelligentPeriod = 2;
+const modes = hasIntelligentMode ? ['practice', 'intelligent', 'challenge', 'review'] : ['practice', 'challenge', 'review'];
+const modeIcons = { practice: '✎', challenge: '⚡', review: '✓', intelligent: '◎' };
 const screen = byId('screen');
 let language = getLanguage();
 let track = tracks.includes(params.get('track')) ? params.get('track') : language;
 let trackChosen = params.has('track');
 let period = initialPeriod >= 1 && initialPeriod <= 6 && Number.isInteger(initialPeriod) ? initialPeriod : 1;
-let mode = 'practice';
+let mode = hasIntelligentMode && params.get('mode') === 'intelligent' ? 'intelligent' : 'practice';
+if (mode === 'intelligent') period = intelligentPeriod;
 let skill = '';
 let timed = level.index >= 2;
 let session = null;
@@ -85,6 +89,7 @@ function showMenu(focus) {
     const current = button('', 'period-button', () => {
       period = number;
       skill = '';
+      if (mode === 'intelligent' && period !== intelligentPeriod) mode = 'practice';
       showMenu('period-' + number);
     });
     current.id = 'period-' + number;
@@ -109,6 +114,7 @@ function showMenu(focus) {
   for (const item of modes) {
     const pick = button('', 'mode-button', () => {
       mode = item;
+      if (mode === 'intelligent') period = intelligentPeriod;
       showMenu('mode-' + item);
     });
     pick.id = 'mode-' + item;
@@ -162,9 +168,14 @@ function stopClock() {
 
 function startSession() {
   stopClock();
+  if (mode === 'intelligent') {
+    startAdaptiveRound(createIntelligentMaths(track));
+    return;
+  }
   session = {
     questions: buildSession(level.index, period, track, mode, skill, level.length),
     responses: [],
+    length: level.length,
     index: 0,
     selected: undefined,
     draft: '',
@@ -173,6 +184,16 @@ function startSession() {
     done: false,
   };
   showQuestion(true);
+}
+
+function startAdaptiveRound(adaptive) {
+  session = {
+    adaptive,
+    questions: adaptive.current ? [adaptive.current.question] : [],
+    responses: [], length: adaptive.total, index: 0, draft: '', done: false, hintUsed: false,
+  };
+  if (adaptive.current) showQuestion(true);
+  else finishAdaptiveRound();
 }
 
 function returnToMenu() {
@@ -222,14 +243,14 @@ function listenTo(question) {
   window.speechSynthesis.speak(utterance);
 }
 
-function updateChoiceButtons(container, buttons, question) {
+function updateChoiceButtons(container, buttons, question, giveFeedback) {
   const feedback = session.responses[session.index];
   for (const option of buttons) {
     toggle(option.node, session.selected === option.value);
     if (feedback) {
       option.node.disabled = true;
-      option.node.classList.toggle('correct-choice', option.value === question.answer && mode !== 'review');
-      option.node.classList.toggle('wrong-choice', option.value === feedback.value && !feedback.correct && mode !== 'review');
+      option.node.classList.toggle('correct-choice', option.value === question.answer && giveFeedback);
+      option.node.classList.toggle('wrong-choice', option.value === feedback.value && !feedback.correct && giveFeedback);
     }
   }
   container.classList.toggle('answered', Boolean(feedback));
@@ -239,13 +260,16 @@ function showQuestion(focusPrompt = false) {
   stopClock();
   const question = session.questions[session.index];
   const response = session.responses[session.index];
+  const phase = session.adaptive?.phase;
+  const giveFeedback = phase ? phase === 'support' : mode !== 'review';
   const panel = element('section', 'question-panel mission-panel');
   const header = element('div', 'question-top');
   const details = element('div', 'progress-info');
-  const progress = strings().progress(session.index + 1, level.length);
-  const context = element('p', 'question-context', periods[period - 1][language] + ' · ' + t(mode));
+  const progress = strings().progress(session.index + 1, session.length);
+  const context = element('p', 'question-context', periods[period - 1][language] + ' · ' +
+    (phase ? t('adaptive')[phase] : t(mode)));
   const progressBar = element('progress');
-  progressBar.max = level.length;
+  progressBar.max = session.length;
   progressBar.value = session.index + (response ? 1 : 0);
   progressBar.setAttribute('aria-label', progress);
   details.append(context, element('span', 'question-count', progress), progressBar);
@@ -286,7 +310,7 @@ function showQuestion(focusPrompt = false) {
         if (level.index <= 1) {
           submitAnswer(option.value);
         } else {
-          updateChoiceButtons(optionBox, buttons, question);
+          updateChoiceButtons(optionBox, buttons, question, giveFeedback);
           submit.disabled = false;
         }
       });
@@ -294,7 +318,7 @@ function showQuestion(focusPrompt = false) {
       buttons.push({ node: choice, value: option.value });
       optionBox.append(choice);
     }
-    updateChoiceButtons(optionBox, buttons, question);
+    updateChoiceButtons(optionBox, buttons, question, giveFeedback);
     form.append(optionBox);
   } else {
     const label = element('label', 'input-label', t('answer'));
@@ -319,18 +343,33 @@ function showQuestion(focusPrompt = false) {
     const label = response.correct ? t('correct')
       : response.value === null ? t('missed')
         : t('incorrect') + ' ' + optionLabel(question, question.answer, language) + '.';
-    text(feedback, mode === 'review' ? t('answered') : label);
-    if (mode !== 'review') {
+    text(feedback, giveFeedback ? label : t('answered'));
+    if (giveFeedback) {
       feedback.classList.add(response.correct ? 'good' : 'revise');
-      if (mode === 'practice') feedback.append(element('p', 'tip', question.explanation[language]));
+      if (mode === 'practice' || phase === 'support') {
+        if (response.misconception) feedback.append(element('p', 'tip', skillHint(response.skillId, language, response.misconception)));
+        feedback.append(element('p', 'tip', question.explanation[language]));
+      }
     }
-    const more = button(session.index + 1 === level.length ? t('finish') : t('next'),
+    const more = button(session.index + 1 === session.length ? t('finish') : t('next'),
       'button button-primary', advance);
     more.id = 'next';
     controls.append(more);
   } else {
     if (!question.choices || level.index > 1) controls.append(submit);
     controls.append(button(t('skip'), 'plain-button skip', () => submitAnswer(null)));
+    if (phase === 'support') {
+      const hint = element('p', 'adaptive-hint');
+      hint.setAttribute('role', 'status');
+      const showHint = button(t('adaptive').hint, 'plain-button', () => {
+        session.hintUsed = true;
+        text(hint, skillHint(session.adaptive.current.skillId, language));
+        input?.focus();
+      });
+      if (session.hintUsed) text(hint, skillHint(session.adaptive.current.skillId, language));
+      form.append(hint);
+      controls.append(showHint);
+    }
   }
 
   form.addEventListener('submit', event => {
@@ -354,13 +393,23 @@ function showQuestion(focusPrompt = false) {
 function submitAnswer(value) {
   if (session.responses[session.index]) return;
   const current = session.questions[session.index];
-  session.responses.push({ value, correct: value === current.answer });
-  if (session.index + 1 === level.length) session.finished = seconds();
+  const response = session.adaptive ? session.adaptive.answer(value, session.hintUsed)
+    : { value, correct: value === current.answer };
+  session.responses.push(response);
+  if (!session.adaptive && session.index + 1 === session.length) session.finished = seconds();
   showQuestion();
 }
 
 function advance() {
-  if (session.index + 1 === level.length) {
+  if (session.adaptive) {
+    session.adaptive.next();
+    if (!session.adaptive.current) {
+      finishAdaptiveRound();
+      return;
+    }
+    session.questions.push(session.adaptive.current.question);
+    session.length = session.adaptive.total;
+  } else if (session.index + 1 === session.length) {
     stopClock();
     session.done = true;
     session.score = session.responses.filter(response => response.correct).length;
@@ -379,7 +428,60 @@ function advance() {
   session.index++;
   session.selected = undefined;
   session.draft = '';
+  session.hintUsed = false;
   showQuestion(true);
+}
+
+function finishAdaptiveRound() {
+  session.done = true;
+  showAdaptiveResults();
+}
+
+function showAdaptiveResults() {
+  const adaptive = session.adaptive;
+  const words = t('adaptive');
+  const phase = adaptive.phase;
+  const next = adaptive.nextPhase();
+  const panel = section(words[phase + 'Result'], 'result-title');
+  panel.classList.add('result-panel');
+  panel.append(element('p', '', words[phase + 'Intro']));
+  if (phase !== 'support') {
+    const skills = element('ul', 'adaptive-skills');
+    for (const { id, baseline, latest, verified, status, lastError } of adaptive.summary()) {
+      const entry = element('li', 'adaptive-skill');
+      const row = element('div', 'adaptive-skill-heading');
+      const badge = element('span', 'adaptive-status', words[status]);
+      badge.dataset.status = status;
+      row.append(element('h3', '', skillTitle(id, language)), badge);
+      const start = baseline.total ? strings().score(baseline.correct, baseline.total) : words.noEvidence;
+      const last = latest.total ? strings().score(latest.correct, latest.total) : words.noEvidence;
+      const scores = element('p', 'adaptive-scores');
+      scores.append(element('span', '', words.baseline + ' · ' + start));
+      if (verified) {
+        scores.append(element('span', '', words.latest + ' · ' + last));
+        if (baseline.total && latest.total && latest.correct * baseline.total > baseline.correct * latest.total) {
+          scores.append(element('strong', 'adaptive-progress', words.progress));
+        }
+      }
+      entry.append(row, scores);
+      if (lastError && status !== 'consolidated') entry.append(element('p', 'adaptive-note', skillHint(id, language, lastError)));
+      skills.append(entry);
+    }
+    panel.append(skills);
+  }
+  if (adaptive.exhausted) panel.append(element('p', 'adaptive-note', words.exhausted));
+  else if (!next) panel.append(element('p', 'adaptive-progress', words.allConsolidated));
+  if (session.responses.length) appendCorrections(panel);
+  const actions = element('div', 'result-actions');
+  if (next) {
+    const continueButton = button(next === 'support' ? words.startSupport : words.startCheck, 'button button-primary', () => {
+      if (adaptive.nextRound()) startAdaptiveRound(adaptive);
+    });
+    actions.append(continueButton);
+  }
+  actions.append(button(t('change'), 'plain-button', returnToMenu));
+  panel.append(actions);
+  showResultPanel(panel);
 }
 
 function showResults() {
@@ -414,6 +516,14 @@ function showResults() {
     panel.append(area);
   }
 
+  appendCorrections(panel);
+  const actions = element('div', 'result-actions');
+  actions.append(button(t('replay'), 'button button-primary', startSession), button(t('change'), 'plain-button', returnToMenu));
+  panel.append(actions);
+  showResultPanel(panel);
+}
+
+function appendCorrections(panel) {
   const corrections = element('details', 'corrections');
   corrections.append(element('summary', '', t('corrections')));
   const list = element('ol');
@@ -432,10 +542,9 @@ function showResults() {
   });
   corrections.append(list);
   panel.append(corrections);
+}
 
-  const actions = element('div', 'result-actions');
-  actions.append(button(t('replay'), 'button button-primary', startSession), button(t('change'), 'plain-button', returnToMenu));
-  panel.append(actions);
+function showResultPanel(panel) {
   screen.replaceChildren(panel);
   const heading = byId('result-title');
   heading.tabIndex = -1;
@@ -452,7 +561,10 @@ for (const control of document.querySelectorAll('[data-language]')) {
     }
     updateHeader();
     if (!session) showMenu();
-    else if (session.done) showResults();
+    else if (session.done) {
+      if (session.adaptive) showAdaptiveResults();
+      else showResults();
+    }
     else showQuestion();
     control.focus();
   });
