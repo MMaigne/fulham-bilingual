@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Jeux de calcul mental bilingues pour Reception à Year 6. Bilingual mental maths games.">
+  <title>Mission Calcul mental | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/mental/game.css">
+  <script type="module" src="games/mental/game.js"></script>
+</head>
+<body class="mental">
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </div></header>
+  <main class="shell mission">
+    <div class="mission-bar">
+      <a id="home-link" href="./">Tous les jeux</a>
+      <button type="button" id="favourite" class="favourite-button" aria-pressed="false" aria-label="Favori">♡</button>
+    </div>
+    <header class="mission-hero">
+      <p id="level" class="mission-level"></p>
+      <h1 id="title">Mission Calcul mental</h1>
+    </header>
+    <div id="screen"></div>
+    <noscript>Active JavaScript pour jouer. / Enable JavaScript to play.</noscript>
+  </main>
+</body>
+</html>
