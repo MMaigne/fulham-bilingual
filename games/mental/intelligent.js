@@ -1,5 +1,5 @@
 import { createAdaptiveSession } from '../../lib/adaptive-session.js';
-import { labelFor, makeQuestion, pair } from './questions.js';
+import { labelFor, makeQuestion, pair } from './questions.js?v=2';
 
 // Year 6 / CM2, Autumn 2. IDs identify a skill independently of language and difficulty.
 const skills = {

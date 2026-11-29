@@ -1,9 +1,9 @@
 import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, starsFor, toggleFavourite } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
 import { levels, periods, recordId, title, tracks } from './config.js';
-import { copy } from './copy.js';
-import { format, optionLabel, parseNumber } from './questions.js';
-import { buildSession, skillsFor } from './session.js';
+import { copy } from './copy.js?v=2';
+import { format, optionLabel, parseNumber } from './questions.js?v=2';
+import { buildSession, skillsFor } from './session.js?v=2';
 import { createIntelligentMaths, skillHint, skillTitle } from './intelligent.js';
 
 const params = new URLSearchParams(location.search);
