@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Bilan · Explore la France | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/france/game.css?v=2">
+  <link rel="stylesheet" href="games/france/bilan.css?v=2">
+  <script type="module" src="games/france/bilan.js?v=2"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+      <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </div></header>
+  <main class="shell game-page">
+    <nav class="breadcrumbs"><a href="france.html" id="back-to-game">Explore la France</a></nav>
+    <h1 id="assessment-title">Bilan de géographie</h1>
+
+    <section class="assessment-panel" aria-labelledby="start-title">
+      <h2 id="start-title">Prêt pour le bilan ?</h2>
+      <p id="start-info"></p>
+      <form id="assessment-start" hidden>
+        <button type="submit" class="button button-primary" id="start-button">Commencer</button>
+      </form>
+      <noscript>Active JavaScript pour commencer le bilan. / Enable JavaScript to start the assessment.</noscript>
+    </section>
+
+    <section class="game-board" id="assessment-board" aria-labelledby="question" hidden>
+      <div class="game-prompt">
+        <p id="question-count" class="eyeline" aria-live="polite"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="assessment-instruction" class="game-instruction"></p>
+        <progress id="assessment-progress" aria-label="Progression"></progress>
+      </div>
+      <figure class="map-panel" aria-labelledby="map-caption">
+        <svg id="map" viewBox="0 0 660 545" role="group" aria-labelledby="map-caption"></svg>
+        <div id="insets" class="map-insets" hidden></div>
+        <figcaption id="map-caption"></figcaption>
+      </figure>
+      <div class="game-response">
+        <div class="response-actions">
+          <button type="button" id="confirm-answer" class="button button-primary" disabled>Valider la réponse</button>
+        </div>
+        <details>
+          <summary id="number-label">Répondre par numéro</summary>
+          <div id="answer-numbers"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="assessment-panel" id="assessment-results" aria-labelledby="assessment-result-title" hidden>
+      <h2 id="assessment-result-title" tabindex="-1">Bilan terminé</h2>
+      <form id="assessment-submit" method="post" target="_blank" rel="noopener noreferrer" autocomplete="off">
+        <label for="student-name" id="name-label">Prénom et nom</label>
+        <input id="student-name" type="text" maxlength="80" required autocomplete="off" spellcheck="false">
+        <p id="assessment-privacy"></p>
+        <input id="assessment-payload" type="hidden" name="submission">
+        <button type="submit" class="button button-primary" id="submit-button" aria-describedby="receipt-tab">Envoyer mon bilan</button>
+        <p id="receipt-tab">La confirmation s’ouvre dans un nouvel onglet.</p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

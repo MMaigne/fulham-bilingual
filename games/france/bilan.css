@@ -1,0 +1,28 @@
+.assessment-panel {
+  width: min(100%, 38rem);
+  margin-block: 1rem 2rem;
+  padding: 1.35rem clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 1.3rem;
+  background: var(--paper);
+}
+.assessment-panel h2 { margin-bottom: .5rem; }
+#assessment-start, #assessment-submit { display: grid; gap: .6rem; margin-top: 1rem; }
+#name-label { font-weight: 800; }
+#student-name {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .7rem;
+  border: 1px solid #8290ae;
+  border-radius: .65rem;
+  color: inherit;
+  font: inherit;
+}
+#student-name:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#assessment-privacy, #receipt-tab { color: var(--muted); font-size: .92rem; }
+#assessment-start button, #assessment-submit button { justify-self: start; }
+#assessment-board { margin-bottom: 1.5rem; }
+#assessment-board .answer-number.is-selected, #assessment-board .map-inset.is-selected {
+  border-color: var(--primary);
+  background: var(--soft);
+}
