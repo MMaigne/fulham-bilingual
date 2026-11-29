@@ -16,6 +16,12 @@ Le jeu Year 6 propose les 13 régions de métropole, 11 villes, les 5 DROM et 4 
 
 Les favoris, la langue et les records sont conservés dans le navigateur.
 
+## Mode intelligent — pilote Year 6
+
+Ouvrir `mental.html?level=year-6&mode=intelligent` pour accéder au pilote Automne 2. Le bilan distingue les compétences et compare les réponses autonomes au niveau attendu. La vérification utilise de nouveaux exercices sur les compétences ciblées.
+
+Le moteur dans `lib/adaptive-session.js` gère le diagnostic, la difficulté, les indices déclarés, la vérification et les variantes déjà posées. `games/mental/intelligent.js` définit les compétences du pilote et adapte les générateurs existants au moteur. Exécuter les tests avec `node --test tests/*.test.mjs`.
+
 ## Ajouter un jeu
 
 1. Créer la page d’entrée du jeu, puis placer ses scripts, ses styles et ses données dans un dossier dédié sous `games/`.

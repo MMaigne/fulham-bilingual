@@ -1,5 +1,5 @@
-import { objectivesFor } from './curriculum.js';
-import { labelFor, makeOptions, makeQuestion, shuffle } from './questions.js';
+import { objectivesFor } from './curriculum.js?v=2';
+import { labelFor, makeOptions, makeQuestion, shuffle } from './questions.js?v=2';
 
 const nameOf = spec => spec.split(':')[0];
 

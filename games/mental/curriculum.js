@@ -11,6 +11,7 @@ const U = 'adjust:101:3:1,10,100';
 const N = 'nextTen:99';
 const H = 'adjust:11:2:1,2,10';
 const C = 'comp:99:9:plus';
+const CE1_COMPENSATION = 'comp:999:9,19,29:plus comp:999:9:minus';
 const X = 'frac:4';
 const L = 'decimalShift:1:3';
 
@@ -155,7 +156,7 @@ export const plan = [
       ['M21a', 'tables:3'],
       ['M21b', 'double:1-15 half:1-15', 'fr'],
       ['M22a', 'powers:1-1 steps:1000:50,100:0:from'],
-      ['M23a', 'comp:999:9,19,29'],
+      ['M23a', CE1_COMPENSATION],
     ],
     [
       ['M31a', 'tables:4 scaledDouble:2,4'],
@@ -179,7 +180,7 @@ export const plan = [
       ['M61a', F + ' tables:3,4,8'],
       ['M61b', T, 'fr'],
       ['M62a', U + ' steps:1000:4,8,50,100 powers:1-1'],
-      ['M63a', 'comp:999:9,19,29 subSmall:999:8 half:1-50 distribute:19 inverse:99'],
+      ['M63a', CE1_COMPENSATION + ' subSmall:999:8 half:1-50 distribute:19 inverse:99'],
     ],
   ],
   [ // Year 4 / CE2
