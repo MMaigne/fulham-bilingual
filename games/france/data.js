@@ -25,6 +25,7 @@ const cities = [
   ['nantes', 'Nantes', -1.5536, 47.2184, '52'],
   ['rennes', 'Rennes', -1.6778, 48.1173, '53'],
   ['nice', 'Nice', 7.2620, 43.7102, '93'],
+  ['montpellier', 'Montpellier', 3.8742, 43.61, '76'],
 ].map(([id, name, lon, lat, regionCode]) => ({
   id, fr: name, en: name, lon, lat, region: regions.find(region => region.id === regionCode),
 }));
@@ -55,7 +56,14 @@ const seas = [
 
 export const rounds = {
   regions: { fr: '13 régions', en: '13 regions', icon: '▦', places: regions },
-  cities: { fr: '10 villes', en: '10 cities', icon: '●', places: cities },
+  cities: {
+    fr: cities.length + ' villes',
+    en: cities.length + ' cities',
+    icon: '●',
+    places: cities,
+    recordId: 'cities-' + cities.length,
+    previousRecord: { id: 'cities', total: 10 },
+  },
   drom: { fr: '5 DROM', en: '5 overseas territories', icon: '◎', places: drom },
   seas: { fr: '4 mers et océans', en: '4 seas and oceans', icon: '≈', places: seas },
 };

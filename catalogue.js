@@ -1,3 +1,5 @@
+import { rounds } from './games/france/data.js?v=2';
+
 export const years = [
   { id: 'Reception', fr: 'Reception', en: 'Reception' },
   ...Array.from({ length: 6 }, (_, index) => {
@@ -30,11 +32,10 @@ export const games = [
       fr: 'Localise les régions, les grandes villes, les DROM et les mers qui bordent la France.',
       en: 'Locate regions, major cities, overseas departments and the seas around France.',
     },
-    records: [
-      { id: 'regions', total: 13 },
-      { id: 'cities', total: 10 },
-      { id: 'drom', total: 5 },
-      { id: 'seas', total: 4 },
-    ],
+    records: Object.entries(rounds).map(([id, round]) => ({
+      id: round.recordId ?? id,
+      total: round.places.length,
+      previousRecord: round.previousRecord,
+    })),
   },
 ];

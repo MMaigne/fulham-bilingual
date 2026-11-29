@@ -1,5 +1,5 @@
 import { dromPaths, metropolitanFit, regionPaths, worldPath } from './geometry.js';
-import { rounds } from './data.js';
+import { rounds } from './data.js?v=2';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const colours = [

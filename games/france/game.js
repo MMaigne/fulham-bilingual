@@ -1,8 +1,8 @@
 import { getLanguage, getRecord, saveRecord, setLanguage, starsFor } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
-import { copy } from './copy.js';
-import { placeDetail, rounds } from './data.js';
-import { drawInset, drawMap } from './map.js';
+import { copy } from './copy.js?v=2';
+import { placeDetail, rounds } from './data.js?v=2';
+import { drawInset, drawMap } from './map.js?v=2';
 
 const gameId = 'france';
 const modeIcons = { learn: '◇', practice: '◎', challenge: '★' };
@@ -25,6 +25,13 @@ const nodes = Object.fromEntries([
   'hint', 'next', 'restart', 'personal-best', 'record', 'record-stars', 'board', 'results', 'result-stars',
   'result-title', 'result-score', 'result-detail',
 ].map(id => [id, byId(id)]));
+const previousRecordLabel = element('span', 'previous-record');
+previousRecordLabel.hidden = true;
+nodes['personal-best'].append(previousRecordLabel);
+
+function recordId() {
+  return rounds[round].recordId ?? round;
+}
 
 function shuffle(values) {
   const list = [...values];
@@ -83,7 +90,7 @@ function advance() {
   if (state.index === state.order.length) {
     state.done = true;
     if (mode === 'challenge') {
-      state.newRecord = saveRecord(gameId, round, state.order.length, state.score, state.seconds);
+      state.newRecord = saveRecord(gameId, recordId(), state.order.length, state.score, state.seconds);
     }
     update();
     nodes['result-title'].focus();
@@ -214,7 +221,7 @@ function updateFeedback(strings, learning) {
 function updateResult(strings) {
   const challenge = mode === 'challenge';
   const total = state.order.length;
-  const personal = getRecord(gameId, round, total);
+  const personal = getRecord(gameId, recordId(), total);
   nodes['result-stars'].hidden = !challenge;
   showStars(nodes['result-stars'], starsFor(state.score, total), language);
   text(nodes['result-title'], strings.done);
@@ -252,12 +259,18 @@ function update() {
   nodes.next.hidden = learning || !state.locked;
   text(nodes.hint, strings.hint);
   text(nodes.next, last ? strings.finish : strings.next);
-  const personal = getRecord(gameId, round, total);
+  const personal = getRecord(gameId, recordId(), total);
   const hasRecord = personal.score > 0 || personal.seconds !== null;
   nodes['personal-best'].hidden = mode !== 'challenge';
   text(nodes.record, hasRecord ? personal.score + ' / ' + total +
     (personal.seconds === null ? '' : ' · ' + personal.seconds + ' s') : strings.noRecord);
   showStars(nodes['record-stars'], starsFor(personal.score, total), language);
+  const previousRecord = rounds[round].previousRecord;
+  const previous = mode === 'challenge' && previousRecord
+    ? getRecord(gameId, previousRecord.id, previousRecord.total)
+    : null;
+  previousRecordLabel.hidden = !previous || (previous.score === 0 && previous.seconds === null);
+  if (!previousRecordLabel.hidden) text(previousRecordLabel, strings.previousRecord(previous.score, previousRecord.total));
   updateTargets();
   updateFeedback(strings, learning);
 }

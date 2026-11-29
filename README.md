@@ -6,7 +6,7 @@ Jeux et ressources pédagogiques interactives pour Reception à Year 6. Le site 
 
 ## Explore la France
 
-Le jeu Year 6 propose les 13 régions de métropole, 10 villes, les 5 DROM et 4 espaces maritimes. Il se joue au clic, au toucher ou au clavier.
+Le jeu Year 6 propose les 13 régions de métropole, 11 villes, les 5 DROM et 4 espaces maritimes. Il se joue au clic, au toucher ou au clavier.
 
 | Mode | Fonctionnement |
 | --- | --- |
