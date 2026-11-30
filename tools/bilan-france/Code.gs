@@ -38,7 +38,8 @@ function doPost(event) {
     submitted = JSON.parse(raw);
     english = submitted?.language === 'en';
     const settings = settings_();
-    const result = grade_(submitted, settings.code);
+    if (!acceptedClassCode_(submitted?.code, settings.code)) return receipt_('invalid', english);
+    const result = grade_(submitted);
     if (!result) return receipt_('invalid', english);
 
     const lock = LockService.getScriptLock();
@@ -96,8 +97,32 @@ function settings_(requireSheet = true) {
   return { sheetId, code, email };
 }
 
-function grade_(submission, activeCode) {
-  if (submission?.version !== ASSESSMENT_VERSION || submission.code !== activeCode ||
+function acceptedClassCode_(candidate, longCode) {
+  if (candidate === longCode) return true;
+  if (typeof candidate !== 'string' || !/^[A-HJ-NP-Z2-9]{8}$/i.test(candidate)) return false;
+  const properties = PropertiesService.getScriptProperties();
+  const [code, expiry] = (properties.getProperty('BILAN_CLASS_SESSION') || '').split('|');
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code) || !(Date.parse(expiry) > Date.now())) return false;
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) throw new Error('Class code check busy');
+  try {
+    const now = Date.now();
+    const key = 'BILAN_SHORT_CODE_LIMIT';
+    const [previousMinute, previousFailures] = (properties.getProperty(key) || '').split(':').map(Number);
+    const minute = Math.floor(now / 60000);
+    const failures = previousMinute === minute ? previousFailures : 0;
+    if (failures >= 30) throw new Error('Class code check temporarily limited');
+    if (candidate.toUpperCase() === code) return true;
+    properties.setProperty(key, minute + ':' + (failures + 1));
+    return false;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function grade_(submission) {
+  if (submission?.version !== ASSESSMENT_VERSION ||
       typeof submission.id !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submission.id) ||
       typeof submission.name !== 'string') return null;
@@ -150,7 +175,7 @@ function receipt_(status, english) {
   const messages = {
     saved: ['Bilan envoyé', 'Ton bilan a bien été enregistré.', 'Assessment submitted', 'Your assessment has been recorded.'],
     savedPendingNotification: ['Bilan enregistré', 'Ton enseignant pourra consulter ton bilan.', 'Assessment recorded', 'Your teacher can view your assessment.'],
-    invalid: ['Envoi refusé', 'Vérifie que tu utilises le lien donné par ton enseignant.', 'Submission rejected', 'Check that you are using the link your teacher gave you.'],
+    invalid: ['Envoi refusé', 'Vérifie que le code ou le lien donné par ton enseignant est encore valable.', 'Submission rejected', 'Check that the code or link from your teacher is still valid.'],
     retry: ['Envoi à réessayer', 'Retourne dans l’onglet du bilan puis réessaie de l’envoyer.', 'Try submitting again', 'Return to the assessment tab and try submitting again.'],
   };
   const message = messages[status];
