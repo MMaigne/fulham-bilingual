@@ -37,6 +37,7 @@ const copy = {
 
 const roundIds = Object.keys(rounds);
 const classCodePattern = /^[A-Za-z0-9_-]{16,80}$/;
+const shortCodePattern = /^[A-HJ-NP-Z2-9]{8}$/i;
 const linkCode = new URLSearchParams(location.hash.slice(1)).get('bilan') ?? '';
 let accessCode = classCodePattern.test(linkCode) ? linkCode : '';
 const configured = Boolean(assessmentEndpoint);
@@ -56,6 +57,8 @@ let targets;
 
 function readClassCode(value) {
   const input = value.trim();
+  const shortCode = input.replace(/[\s-]/g, '');
+  if (shortCodePattern.test(shortCode)) return shortCode.toUpperCase();
   if (classCodePattern.test(input)) return input;
   try {
     const link = new URL(input);

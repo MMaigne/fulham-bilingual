@@ -10,4 +10,6 @@ Déployer le script depuis le compte Google Workspace de Fulham Bilingual. Les r
 
 La notification contient un lien privé vers le tableur. La colonne **Notification** garde la date de remise au service de messagerie. Exécuter `retryPendingNotifications` pour renvoyer celles qui n’ont pas abouti. Le serveur protège le tableur des doubles envois du même bilan.
 
+Pour une utilisation en classe, ajouter la propriété privée `BILAN_CLASS_SESSION` au format `CODE|DATE_UTC_ISO`, avec un code aléatoire de huit caractères sans `I`, `O`, `0` ni `1`. Choisir une échéance qui laisse le temps de terminer le bilan. Le code court expire à cette date. Les échecs de code court sont limités à 30 par minute au niveau du déploiement. Conserver `BILAN_ACCESS_CODE` pour les liens existants.
+
 Si les thèmes changent, mettre à jour la clé `AnswerKey.gs`, les dénominateurs du tableau et la version de l’évaluation avant d’utiliser le nouveau questionnaire.
