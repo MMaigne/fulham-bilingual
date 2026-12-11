@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Dix textes documentaires de difficulté progressive pour s’entraîner à la fluence et à la compréhension en CM2 / Year 6.">
+  <title>Lecture CM2 · Fluence et compréhension | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/reading/game.css">
+  <script type="module" src="games/reading/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <a class="plain-button" href="./">Tous les jeux</a>
+  </div></header>
+  <main class="shell reading">
+    <header class="reading-header">
+      <p class="reading-level">Français · Year 6 / CM2</p>
+      <h1>Fluence et compréhension</h1>
+    </header>
+
+    <section class="reading-controls" aria-label="Choix de la lecture">
+      <div class="reading-levels" id="levels" role="group" aria-label="Niveau de difficulté"></div>
+      <div class="catalogue-tabs reading-tabs" id="modes" role="group" aria-label="Mode de lecture">
+        <button type="button" data-mode="fluence" aria-pressed="true">Fluence</button>
+        <button type="button" data-mode="comprehension" aria-pressed="false">Compréhension</button>
+      </div>
+    </section>
+
+    <section class="reading-workspace" aria-labelledby="passage-title">
+      <div id="timer-panel" class="reading-timer" data-phase="ready">
+        <div id="clock" role="timer" aria-label="Temps restant" class="reading-clock">1:00</div>
+        <p id="timer-instruction"></p>
+        <button type="button" class="button button-primary" id="start">Démarrer le chronomètre</button>
+        <button type="button" class="button reading-secondary" id="finished" hidden>J’ai fini le texte</button>
+        <button type="button" class="button reading-secondary" id="no-word" hidden>Aucun mot lu</button>
+        <button type="button" class="button reading-secondary" id="retry" hidden>Recommencer</button>
+      </div>
+      <p id="announcement" role="status" class="visually-hidden"></p>
+
+      <section id="fluence-result" class="reading-result" aria-labelledby="fluence-score" hidden>
+        <h2 id="fluence-score" tabindex="-1"></h2>
+        <p id="fluence-details"></p>
+        <div class="reading-result-options">
+          <label for="errors">Erreurs relevées (facultatif)</label>
+          <input type="number" id="errors" placeholder="—" min="0" step="1" inputmode="numeric">
+          <button type="button" class="plain-button" id="change-word">Changer le dernier mot</button>
+          <button type="button" class="button reading-secondary" id="retry-result">Recommencer</button>
+        </div>
+      </section>
+
+      <article class="passage">
+        <p id="passage-subject" class="reading-level"></p>
+        <h2 id="passage-title" tabindex="-1"></h2>
+        <div id="passage-body" class="passage-body"></div>
+        <p id="passage-source" class="passage-source" hidden>Source documentaire <a id="source-link"></a></p>
+      </article>
+
+      <section class="reading-quiz" id="quiz-panel" aria-labelledby="quiz-title" hidden>
+        <h2 id="quiz-title">Questions de compréhension</h2>
+        <form id="quiz-form">
+          <div id="questions"></div>
+          <button type="submit" id="quiz-submit" class="button button-primary">Voir mon score</button>
+        </form>
+        <div class="reading-result" id="quiz-result" hidden>
+          <h3 id="quiz-score" tabindex="-1"></h3>
+          <button type="button" class="plain-button" id="quiz-retry">Refaire le QCM</button>
+        </div>
+      </section>
+    </section>
+    <noscript>Active JavaScript pour lancer le chronomètre et répondre aux questions.</noscript>
+  </main>
+</body>
+</html>

@@ -89,7 +89,7 @@ h1, h2, h3 { line-height: 1.14; letter-spacing: -.025em; }
   border: 1px solid var(--line); border-radius: 1.16rem; background: var(--paper);
   box-shadow: 0 3px 18px #2d326109;
 }
-.game-card:only-child { grid-template-columns: minmax(9rem, .85fr) minmax(0, 1.15fr); }
+.game-card:only-child:has(.game-cover) { grid-template-columns: minmax(9rem, .85fr) minmax(0, 1.15fr); }
 .game-cover { width: 100%; min-height: 11rem; height: 100%; object-fit: cover; background: #d8effd; }
 .game-card:not(:only-child) .game-cover { height: 9rem; }
 .card-content { display: flex; flex-direction: column; gap: .55rem; padding: 1.15rem; }
@@ -123,6 +123,6 @@ h1, h2, h3 { line-height: 1.14; letter-spacing: -.025em; }
   .subject-options button { border-color: var(--line); }
 }
 @media (max-width: 25rem) {
-  .game-card:only-child { grid-template-columns: 1fr; }
+  .game-card:only-child:has(.game-cover) { grid-template-columns: 1fr; }
   .game-card .game-cover { height: 8rem; min-height: 0; }
 }

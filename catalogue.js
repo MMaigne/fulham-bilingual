@@ -22,6 +22,18 @@ export const subjects = [
 
 export const games = [
   {
+    id: 'lecture-cm2',
+    years: ['Year 6'],
+    subject: 'fr',
+    url: 'lecture-cm2.html',
+    randomUrl: 'lecture-cm2.html?random=1',
+    title: { fr: 'Fluence et compréhension', en: 'French reading fluency and comprehension' },
+    description: {
+      fr: 'Lis à voix haute pendant une minute et teste ta compréhension sur dix textes documentaires.',
+      en: 'Read aloud for one minute and answer questions on ten French non-fiction texts.',
+    },
+  },
+  {
     id: 'france',
     years: ['Year 6'],
     subject: 'geo',
