@@ -1,3 +1,4 @@
+import { collection, gameUrl } from './games/discovery/catalogue.js';
 import { rounds } from './games/france/data.js?v=2';
 import { levels, periods, tracks, title as mentalTitle, recordId } from './games/mental/config.js';
 
@@ -63,6 +64,16 @@ export const games = [
       previousRecord: round.previousRecord,
     })),
   },
+  ...collection.map(game => ({
+    id: game.id,
+    years: [game.year],
+    subject: game.subject,
+    url: gameUrl(game.id),
+    randomUrl: `${gameUrl(game.id)}&mode=practice`,
+    title: game.title,
+    description: game.description,
+    image: game.cover ? `assets/discovery/${game.cover}.webp` : undefined,
+  })),
   ...levels.map(level => ({
     id: level.gameId,
     years: [level.year],
