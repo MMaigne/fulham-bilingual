@@ -22,6 +22,18 @@ export const subjects = [
 
 export const games = [
   {
+    id: 'vocabulaire-cm2',
+    years: ['Year 6'],
+    subject: 'fr',
+    url: 'vocabulaire-cm2.html',
+    randomUrl: 'vocabulaire-cm2.html?random=1',
+    title: { fr: 'Les mots de la rentrée', en: 'French vocabulary review' },
+    description: {
+      fr: 'Révise les mots des journaux de septembre à décembre et des exercices de classe.',
+      en: 'Review French vocabulary from the September to December class newspapers and exercises.',
+    },
+  },
+  {
     id: 'lecture-cm2',
     years: ['Year 6'],
     subject: 'fr',

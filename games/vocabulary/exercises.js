@@ -1,0 +1,98 @@
+export const classExercises = [
+  {
+    label: 'Synonymes',
+    prompt: '« Le conseil prend une décision juste. » Quel mot peut remplacer « juste » ?',
+    answers: ['équitable', 'exacte', 'fragile', 'rapide'],
+    detail: 'Une décision équitable traite les personnes avec justice.',
+  },
+  {
+    label: 'Synonymes',
+    prompt: '« Ta réponse est juste. » Quel mot peut remplacer « juste » ?',
+    answers: ['exacte', 'équitable', 'détaillée', 'brève'],
+    detail: 'Une réponse exacte est une réponse correcte.',
+  },
+  {
+    label: 'Synonymes',
+    prompt: '« La grille est solide. » Quel mot peut remplacer « solide » ?',
+    answers: ['robuste', 'immobile', 'épaisse', 'massive'],
+    detail: 'Une grille robuste résiste bien à l’usage et aux chocs.',
+  },
+  {
+    label: 'Synonymes',
+    prompt: '« Un son aigu fend le silence. » Quel mot peut remplacer « aigu » ?',
+    answers: ['perçant', 'sourd', 'acéré', 'étouffé'],
+    detail: 'Un son perçant est un son très aigu qui perce le silence.',
+  },
+  {
+    label: 'Synonymes',
+    prompt: 'Quel mot peut remplacer « calme » dans « Le village reste calme au lever du jour » ?',
+    answers: ['paisible', 'perplexe', 'prudent', 'inaccessible'],
+    detail: 'Dans cette phrase, « calme » et « paisible » décrivent l’absence d’agitation.',
+  },
+  {
+    label: 'Contraires',
+    prompt: '« C’est un repas léger. » Quel adjectif donne le sens contraire de « léger » ?',
+    answers: ['copieux', 'compact', 'mince', 'bref'],
+    detail: 'Un repas copieux contient beaucoup à manger.',
+  },
+  {
+    label: 'Contraires',
+    prompt: '« Ce produit est périssable. » Quelle expression donne le sens contraire ?',
+    answers: ['se conserve longtemps', 's’abîme rapidement', 'coûte cher', 'se réchauffe facilement'],
+    detail: 'Un produit périssable s’abîme rapidement.',
+  },
+  {
+    label: 'Contraires',
+    prompt: 'Quel mot a le sens contraire de « visible » ?',
+    answers: ['invisible', 'indivisible', 'inaccessible', 'illisible'],
+    detail: 'Le préfixe « in- » donne ici le sens contraire : on ne peut pas le voir.',
+  },
+  {
+    label: 'Contraires',
+    prompt: '« Ce chemin est inaccessible. » Quel adjectif donne le sens contraire ?',
+    answers: ['accessible', 'impraticable', 'instable', 'invisible'],
+    detail: 'On peut emprunter un chemin accessible.',
+  },
+  {
+    label: 'Familles de mots',
+    prompt: 'Quel mot a un lien de sens avec « chant » et appartient à sa famille ?',
+    answers: ['chanson', 'chantier', 'chance', 'chambre'],
+    detail: 'Une chanson est faite pour être chantée.',
+  },
+  {
+    label: 'Familles de mots',
+    prompt: 'Quel mot appartient à la famille de « lire » ?',
+    answers: ['lecture', 'lien', 'lier', 'lettre'],
+    detail: 'La lecture est l’action de lire. Les deux mots partagent la même idée.',
+  },
+  {
+    label: 'Familles de mots',
+    prompt: 'Trouve l’intrus dans la famille de « terre ».',
+    answers: ['terrible', 'terrain', 'enterrer', 'terrestre'],
+    detail: '« Terrible » évoque la peur. Les autres mots gardent un lien avec la terre.',
+  },
+  {
+    label: 'Familles de mots',
+    prompt: 'Quel verbe de la famille de « courage » signifie « donner du courage » ?',
+    answers: ['encourager', 'courir', 'décourager', 'couronner'],
+    detail: 'Encourager quelqu’un, c’est lui donner confiance ou du courage.',
+  },
+  {
+    label: 'Familles de mots',
+    prompt: 'Quel mot complète la phrase « Le ___ soigne les dents » ?',
+    answers: ['dentiste', 'dentition', 'dentifrice', 'dentier'],
+    detail: 'Les quatre mots appartiennent à la famille de « dent ». Le dentiste est la personne qui soigne les dents.',
+  },
+  {
+    label: 'Mots en contexte',
+    prompt: '« Monsieur Bellami, » figure au début d’une lettre. Comment appelle-t-on cette partie ?',
+    answers: ['la formule d’appel', 'la formule de politesse finale', 'la signature', 'la pièce jointe'],
+    detail: 'La formule d’appel indique à qui l’on s’adresse au début de la lettre.',
+  },
+  {
+    label: 'Mots en contexte',
+    prompt: 'Dans une fable, que veut dire « vivre aux dépens de quelqu’un » ?',
+    answers: ['profiter de cette personne', 'la remercier sincèrement', 'suivre son exemple', 'partager avec elle'],
+    detail: 'Le Renard obtient le fromage en profitant de la vanité du Corbeau.',
+  },
+];

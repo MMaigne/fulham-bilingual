@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Révise les mots des journaux du matin et des exercices de CM2, de septembre à décembre.">
+  <title>Vocabulaire CM2 · Les mots de la rentrée | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/vocabulary/game.css">
+  <script type="module" src="games/vocabulary/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <a class="plain-button" href="./">Tous les jeux</a>
+  </div></header>
+  <main class="shell vocabulary">
+    <header class="vocab-header">
+      <p class="vocab-level">Français · Year 6 / CM2</p>
+      <h1>Les mots de la rentrée</h1>
+      <p>Les journaux du matin et les exercices de classe, de septembre à décembre.</p>
+    </header>
+
+    <section class="vocab-panel" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title" tabindex="-1">Choisis ta série</h2>
+      <form class="vocab-controls" id="setup-form">
+        <label for="period">Mots à réviser
+          <select id="period">
+            <option value="all">Tous les mots</option>
+            <option value="september">Journaux de septembre</option>
+            <option value="october">Journaux d’octobre</option>
+            <option value="november">Journaux de novembre</option>
+            <option value="december">Journaux de décembre</option>
+            <option value="classwork">Exercices et lectures de classe</option>
+          </select>
+        </label>
+        <label for="length">Longueur de la série
+          <select id="length">
+            <option value="short">12 questions</option>
+            <option value="full">Série complète</option>
+          </select>
+        </label>
+        <button type="submit" class="button button-primary">Commencer</button>
+      </form>
+      <p id="bank-size" class="vocab-note"></p>
+    </section>
+
+    <section class="vocab-panel" id="quiz" aria-labelledby="question" hidden>
+      <div class="vocab-progress">
+        <label id="position" for="progress"></label>
+        <progress id="progress" value="0" max="1"></progress>
+      </div>
+      <p id="question-kind" class="vocab-level"></p>
+      <h2 id="question" tabindex="-1" aria-describedby="question-kind"></h2>
+      <div id="options" class="vocab-options"></div>
+      <p id="feedback" class="vocab-feedback" role="status" hidden></p>
+      <div class="vocab-actions">
+        <button type="button" class="button button-primary" id="next" hidden>Question suivante</button>
+        <button type="button" class="plain-button" id="back-from-quiz">Choisir une autre série</button>
+      </div>
+    </section>
+
+    <section class="vocab-panel" id="result" aria-labelledby="score" hidden>
+      <h2 id="score" tabindex="-1"></h2>
+      <p id="result-message" class="vocab-note"></p>
+      <details id="mistakes-panel" class="vocab-mistakes" hidden>
+        <summary>Voir mes corrections</summary>
+        <ul id="mistakes"></ul>
+      </details>
+      <div class="vocab-actions">
+        <button type="button" class="button button-primary" id="retry" hidden>Rejouer mes erreurs</button>
+        <button type="button" class="button vocab-secondary" id="next-round" hidden>Réviser d’autres mots</button>
+        <button type="button" class="plain-button" id="back-from-result">Choisir une autre série</button>
+      </div>
+    </section>
+    <noscript>Active JavaScript pour répondre aux questions.</noscript>
+  </main>
+</body>
+</html>
