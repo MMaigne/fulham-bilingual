@@ -1,10 +1,10 @@
 import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, starsFor, toggleFavourite } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
 import { levels, periods, recordId, title, tracks } from './config.js';
-import { copy } from './copy.js?v=2';
-import { format, optionLabel, parseNumber } from './questions.js?v=2';
-import { buildSession, skillsFor } from './session.js?v=2';
-import { createIntelligentMaths, skillHint, skillTitle } from './intelligent.js';
+import { copy } from './copy.js?v=3';
+import { format, optionLabel, parseNumber } from './questions.js?v=3';
+import { buildSession, skillsFor } from './session.js?v=3';
+import { createIntelligentMaths, skillHint, skillTitle } from './intelligent.js?v=3';
 
 const params = new URLSearchParams(location.search);
 const level = levels.find(item => item.slug === params.get('level')) ?? levels[0];
@@ -18,7 +18,8 @@ let language = getLanguage();
 let track = tracks.includes(params.get('track')) ? params.get('track') : language;
 let trackChosen = params.has('track');
 let period = initialPeriod >= 1 && initialPeriod <= 6 && Number.isInteger(initialPeriod) ? initialPeriod : 1;
-let mode = hasIntelligentMode && params.get('mode') === 'intelligent' ? 'intelligent' : 'practice';
+const requestedMode = params.get('mode');
+let mode = modes.includes(requestedMode) ? requestedMode : 'practice';
 if (mode === 'intelligent') period = intelligentPeriod;
 let skill = '';
 let timed = level.index >= 2;
@@ -122,7 +123,8 @@ function showMenu(focus) {
     const icon = element('span', 'mode-icon', modeIcons[item]);
     icon.setAttribute('aria-hidden', 'true');
     const label = element('span', 'mode-content');
-    label.append(element('strong', '', t(item)), element('span', 'mode-caption', t(item + 'Copy')));
+    const caption = item === 'challenge' && hasIntelligentMode ? t('yearSixChallengeCopy') : t(item + 'Copy');
+    label.append(element('strong', '', t(item)), element('span', 'mode-caption', caption));
     pick.append(icon, label);
     choices.append(pick);
   }
@@ -234,6 +236,24 @@ function renderVisual(visual) {
   return box;
 }
 
+function renderNumberLine({ first, last, intervals, marker }) {
+  const start = format(first, language);
+  const end = format(last, language);
+  const line = element('div', 'number-line');
+  line.setAttribute('role', 'img');
+  line.setAttribute('aria-label', strings().numberLine(start, end, intervals, marker));
+  const axis = element('div', 'number-line-axis');
+  axis.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i <= intervals; i++) {
+    const tick = element('span', 'number-line-tick');
+    if (i === marker) tick.append(element('strong', 'number-line-point', 'A'));
+    if (i === 0 || i === intervals) tick.append(element('span', 'number-line-label', i === 0 ? start : end));
+    axis.append(tick);
+  }
+  line.append(axis);
+  return line;
+}
+
 function listenTo(question) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   window.speechSynthesis.cancel();
@@ -288,6 +308,7 @@ function showQuestion(focusPrompt = false) {
   heading.tabIndex = -1;
   puzzle.append(heading);
   if (question.visual) puzzle.append(renderVisual(question.visual));
+  if (question.numberLine) puzzle.append(renderNumberLine(question.numberLine));
   if (question.display) puzzle.append(element('p', 'math-display', question.display[language]));
   if (level.index <= 1 && window.speechSynthesis) {
     const speak = button('🔊', 'listen', () => listenTo(question));
@@ -534,6 +555,7 @@ function appendCorrections(panel) {
     const questionText = question.display?.[language] ?? question.prompt[language];
     entry.append(element('strong', '', questionText));
     if (question.visual) entry.append(renderVisual(question.visual));
+    if (question.numberLine) entry.append(renderNumberLine(question.numberLine));
     entry.append(element('p', '', (response.correct ? '✓ ' : '✗ ') + t('answer') + ' · ' +
       (response.value === null ? t('noAnswer') : optionLabel(question, response.value, language))));
     if (!response.correct) entry.append(element('p', '', t('correctAnswer') + ' · ' + optionLabel(question, question.answer, language)));

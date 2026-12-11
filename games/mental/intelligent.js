@@ -1,17 +1,17 @@
 import { createAdaptiveSession } from '../../lib/adaptive-session.js';
-import { labelFor, makeQuestion, pair } from './questions.js?v=2';
+import { labelFor, makeQuestion, pair } from './questions.js?v=3';
 
 // Year 6 / CM2, Autumn 2. IDs identify a skill independently of language and difficulty.
 const skills = {
   'fraction-decimal': {
-    title: labelFor('frac'),
-    templates: ['frac:decimal:2,4,5:1-3', 'frac:decimal:2,4,5,8,10:1-12', 'frac:decimal:4,5,8,10:8-30'],
-    hint: pair('Cherche une fraction équivalente plus simple. Sinon, divise le numérateur par le dénominateur.',
-      'Look for a simpler equivalent fraction. Otherwise, divide the numerator by the denominator.'),
+    title: labelFor('decimalFraction'),
+    templates: ['decimalFraction:10:1-49', 'decimalFraction:10,100:11-499', 'decimalFraction:100:101-1299'],
+    hint: pair('Dix dixièmes ou cent centièmes font une unité. Commence par repérer les unités entières.',
+      'Ten tenths or one hundred hundredths make one whole. Start by finding the whole units.'),
   },
   'multiply-power-ten': {
     title: pair('Multiplier un décimal par 10, 100 ou 1 000', 'Multiply a decimal by 10, 100 or 1,000'),
-    templates: ['decimalShift:1:1:multiply:1', 'decimalShift:1:3:multiply:2', 'decimalShift:2:3:multiply:3'],
+    templates: ['decimalShift:1:1:multiply:1', 'decimalShift:1:2:multiply:2', 'decimalShift:2:3:multiply:3'],
     hint: pair('Chaque chiffre prend une valeur dix fois plus grande pour chaque facteur 10.',
       'Each digit is worth ten times as much for each factor of 10.'),
     reversal: pair('Ta réponse correspond à une division. Pour une multiplication, chaque chiffre prend une valeur plus grande.',
@@ -19,7 +19,7 @@ const skills = {
   },
   'divide-power-ten': {
     title: pair('Diviser un décimal par 10, 100 ou 1 000', 'Divide a decimal by 10, 100 or 1,000'),
-    templates: ['decimalShift:1:1:divide:2', 'decimalShift:1:3:divide:3', 'decimalShift:2:3:divide:3'],
+    templates: ['decimalShift:1:1:divide:2', 'decimalShift:1:2:divide:2', 'decimalShift:2:3:divide:3'],
     hint: pair('Chaque chiffre prend une valeur dix fois plus petite pour chaque division par 10.',
       'Each digit is worth one tenth as much for each division by 10.'),
     reversal: pair('Ta réponse correspond à une multiplication. Pour une division, chaque chiffre prend une valeur plus petite.',
@@ -33,7 +33,7 @@ const skills = {
   },
   'distributivity': {
     title: labelFor('distribute'),
-    templates: ['distribute:19', 'distribute:59:21', 'distribute:99:41'],
+    templates: ['distribute:19', 'distribute:29:21', 'distribute:49:31'],
     hint: pair('Sépare le premier nombre en dizaines et unités. Multiplie chaque partie, puis additionne les deux produits.',
       'Split the first number into tens and ones. Multiply each part, then add the two products.'),
   },

@@ -115,7 +115,7 @@ function decimal(text) {
 }
 
 function recompute({ display, template }) {
-  if (template === 'frac') return decimal(display.en);
+  if (template === 'decimalFraction') return decimal(display.en);
   if (template === 'percent') return decimal(display.en.split(' = ')[0]) * 100;
   const [a, op, b] = display.en.split(' ');
   const [x, y] = [a, b].map(numeric);

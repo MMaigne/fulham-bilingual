@@ -134,6 +134,13 @@
 .dot.cell { width: 2.1rem; height: 2.1rem; background: white; border: 1px solid #a1aab4; border-radius: .3rem; }
 .dot.cell.filled::before { width: 65%; height: 65%; }
 .math-visual[data-layout="crossed"] .second .dot::after { content: "×"; color: white; position: absolute; font-size: 1rem; line-height: 1; font-weight: 900; }
+.number-line { width: min(100%, 28rem); padding: 2rem 2.8rem 1.8rem; color: var(--mission-deep); background: var(--mission-light); border-radius: .9rem; }
+.number-line-axis { display: flex; justify-content: space-between; border-top: 2px solid currentColor; }
+.number-line-tick { position: relative; width: 0; }
+.number-line-tick::before { content: ""; position: absolute; top: -.35rem; left: -1px; width: 2px; height: .7rem; background: currentColor; }
+.number-line-point, .number-line-label { position: absolute; left: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.number-line-point { bottom: .45rem; color: var(--mission-deep); }
+.number-line-label { top: .4rem; font-weight: 750; }
 .answer-form { margin-inline: auto; max-width: 47rem; }
 .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
 .answer-choice { flex: 1 1 4rem; min-height: 3.4rem; max-width: 12rem; padding: .4rem .65rem; font-size: clamp(1.05rem, 4vw, 1.55rem); font-weight: 800; }

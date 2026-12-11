@@ -1,5 +1,5 @@
-import { objectivesFor } from './curriculum.js?v=2';
-import { labelFor, makeOptions, makeQuestion, shuffle } from './questions.js?v=2';
+import { objectivesFor } from './curriculum.js?v=3';
+import { labelFor, makeOptions, makeQuestion, shuffle } from './questions.js?v=3';
 
 const nameOf = spec => spec.split(':')[0];
 
@@ -24,7 +24,7 @@ function buckets(objectives, skill) {
 function plannedQuestions(level, period, track, mode, skill) {
   const current = objectivesFor(level, period, track);
   const earlier = Array.from({ length: period - 1 }, (_, index) => objectivesFor(level, index + 1, track)).flat();
-  if (mode === 'challenge') return [buckets(current.filter(objective => objective.category === 1)), []];
+  if (mode === 'challenge') return [buckets(level === 6 ? current : current.filter(objective => objective.category === 1)), []];
   if (mode === 'review') return [buckets(current), buckets(earlier)];
   return [buckets(current, skill), []];
 }
@@ -32,6 +32,9 @@ function plannedQuestions(level, period, track, mode, skill) {
 function sameQuestion(a, b) {
   if (a.prompt.en !== b.prompt.en || a.display?.en !== b.display?.en) return false;
   if (String(a.visual?.groups) !== String(b.visual?.groups)) return false;
+  if (a.numberLine && b.numberLine && (a.numberLine.first !== b.numberLine.first ||
+    a.numberLine.last !== b.numberLine.last || a.numberLine.intervals !== b.numberLine.intervals ||
+    a.numberLine.marker !== b.numberLine.marker)) return false;
   return a.answer === b.answer;
 }
 
@@ -41,11 +44,22 @@ export function buildSession(level, period, track, mode, skill, length) {
   const work = [];
   while (work.length < length - historyCount) work.push(...shuffle(current));
   const queue = shuffle([...work.slice(0, length - historyCount), ...shuffle(earlier).slice(0, historyCount)]);
+  if (level === 6 && mode === 'challenge') {
+    // Start with a short fact and a number question, then mix the remaining domains.
+    for (const [position, category] of [[0, 1], [1, 2]]) {
+      const index = queue.findIndex((objective, i) => i >= position && objective.category === category);
+      if (index >= 0) [queue[position], queue[index]] = [queue[index], queue[position]];
+    }
+  }
   const questions = [];
   for (const objective of queue) {
+    const unused = level === 6
+      ? objective.templates.filter(spec => !questions.some(question => question.template === nameOf(spec)))
+      : [];
+    const templates = unused.length ? unused : objective.templates;
     let question;
     for (let attempt = 0; attempt < 12; attempt++) {
-      question = makeQuestion(shuffle(objective.templates)[0]);
+      question = makeQuestion(shuffle(templates)[0]);
       if (!questions.some(item => sameQuestion(item, question))) break;
     }
     const touch = level <= 1 || (level <= 4 && questions.length % 3 !== 2);

@@ -91,6 +91,20 @@ const labels = {
   mixed: pair('Opérations mélangées', 'Mixed operations'),
   numberBondStrategy: pair('Décomposer ou utiliser un fait connu', 'Partition or use a known fact'),
   exactOrEstimate: pair('Calcul exact ou estimation', 'Exact answer or estimate'),
+  decimalFraction: pair('Fractions décimales', 'Decimal fractions'),
+  decimalOrder: pair('Comparer des décimaux', 'Compare decimals'),
+  decimalLine: pair('Droites graduées', 'Number lines'),
+  decimalSequence: pair('Suites de décimaux', 'Decimal sequences'),
+  largePlace: pair('Valeur des chiffres dans les grands nombres', 'Place value in large numbers'),
+  timesTwentyFive: pair('Multiplier par 25', 'Multiply by 25'),
+  divisionRemainder: pair('Reste d’une division', 'Remainders'),
+  elapsed: pair('Calculer une durée', 'Find elapsed time'),
+  convertUnit: pair('Convertir des mesures', 'Convert measurements'),
+  rectangle: pair('Aire et périmètre', 'Area and perimeter'),
+  moneyChange: pair('Calculer la monnaie à rendre', 'Calculate change'),
+  proportional: pair('Proportionnalité', 'Proportional reasoning'),
+  fractionOf: pair('Fractions d’une quantité', 'Fractions of quantities'),
+  fractionSum: pair('Additionner des fractions', 'Add fractions'),
 };
 export const labelFor = spec => labels[spec.split(':')[0]];
 
@@ -131,6 +145,23 @@ const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
 const composites = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25, 26, 27, 28];
 const even = choice('even', pair('Pair', 'Even'));
 const odd = choice('odd', pair('Impair', 'Odd'));
+const currencies = {
+  fr: new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }),
+  en: new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }),
+};
+const units = {
+  length: [['m', 'cm', 100], ['km', 'm', 1000]],
+  mass: [['kg', 'g', 1000]],
+  volume: [['L', 'cL', 100], ['L', 'mL', 1000]],
+};
+const largePlaces = [
+  pair('milliers', 'thousands'),
+  pair('dizaines de milliers', 'ten thousands'),
+  pair('centaines de milliers', 'hundred thousands'),
+  pair('millions', 'millions'),
+  pair('dizaines de millions', 'ten millions'),
+  pair('centaines de millions', 'hundred millions'),
+];
 
 const templates = {
   subitise(max) {
@@ -588,6 +619,184 @@ const templates = {
       `Two items cost £${format(first, 'en')} and £${format(second, 'en')}. How can you quickly tell if £${budget} is enough?`);
     const explanation = equation(first, '<', firstCeiling, '·', second, '<', secondCeiling, '·', firstCeiling, '+', secondCeiling, '=', upperBound, '<', budget);
     return task(prompt, null, 'estimate', explanation, { options });
+  },
+  decimalFraction(denominators, range) {
+    const denominator = from(denominators);
+    const numerator = from(range);
+    const answer = numerator / denominator;
+    return task(pair('Écris cette fraction en nombre décimal.', 'Write this fraction as a decimal.'),
+      show(fraction(denominator, numerator)), answer, equation(numerator, '÷', denominator, '=', answer));
+  },
+  decimalOrder(places) {
+    const scale = 10 ** +places;
+    const lowDigits = scale / 10;
+    const base = rand(1, 8) * scale + rand(2, 8) * lowDigits;
+    const ordered = [(base - rand(1, lowDigits - 1)) / scale, base / scale, (base + rand(1, lowDigits - 1)) / scale];
+    const largest = Math.random() < 0.5;
+    const answer = ordered[largest ? 2 : 0];
+    const prompt = largest ? pair('Quel nombre est le plus grand ?', 'Which number is greatest?')
+      : pair('Quel nombre est le plus petit ?', 'Which number is smallest?');
+    const explanation = both(language => {
+      const formatter = new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: +places });
+      return ordered.map(value => formatter.format(value)).join(' < ');
+    });
+    return task(prompt, null, answer, explanation, { options: ordered.map(value => choice(value)) });
+  },
+  decimalLine(places) {
+    const scale = 10 ** from(places);
+    const start = rand(0, 3 * scale);
+    const step = pick([1, 2, 5]);
+    const intervals = pick([4, 5]);
+    const marker = rand(1, intervals - 1);
+    const first = start / scale;
+    const last = (start + step * intervals) / scale;
+    const answer = (start + step * marker) / scale;
+    const explanation = both(language => {
+      const interval = format(step / scale, language);
+      const calculation = equation(first, '+', marker, '×', step / scale, '=', answer)[language];
+      return language === 'fr' ? `Chaque intervalle vaut ${interval}. ${calculation}.`
+        : `Each interval is worth ${interval}. ${calculation}.`;
+    });
+    return task(pair('Quel nombre correspond au point A ?', 'What number is at point A?'), null, answer,
+      explanation, { numberLine: { first, last, intervals, marker } });
+  },
+  decimalSequence(places) {
+    const scale = 10 ** from(places);
+    const step = rand(1, 9);
+    const op = sign();
+    const direction = op === '+' ? 1 : -1;
+    const start = rand(1, 5 * scale) + (direction < 0 ? 3 * step : 0);
+    const [a, b, c, answer] = Array.from({ length: 4 }, (_, i) => (start + i * direction * step) / scale);
+    return task(pair('Prolonge la suite en gardant le même écart.', 'Continue the sequence with the same step.'),
+      equation(a, '→', b, '→', c, '→', '?'), answer, equation(c, op, step / scale, '=', answer));
+  },
+  largePlace(digits) {
+    const exponent = rand(3, +digits - 1);
+    const number = rand(10 ** (+digits - 1), 10 ** +digits - 1);
+    const digit = Math.floor(number / 10 ** exponent) % 10;
+    const place = largePlaces[exponent - 3];
+    return task(pair(`Quel est le chiffre des ${place.fr} ?`, `What digit is in the ${place.en} place?`),
+      show(number), digit, equation(digit, '×', 10 ** exponent, '=', digit * 10 ** exponent));
+  },
+  timesTwentyFive(factors) {
+    const a = from(factors);
+    const answer = a * 25;
+    const groups = a / 4;
+    return operation(a, '×', 25, answer, equation(groups, '×', '(', 4, '×', 25, ')', '=', groups, '×', 100, '=', answer));
+  },
+  divisionRemainder(sizes) {
+    const twoDigits = pick(sizes.split(',')) === 'two';
+    const divisor = twoDigits ? pick([11, 12, 15, 20, 25]) : rand(3, 9);
+    const quotient = rand(3, 10);
+    const remainder = rand(0, divisor - 1);
+    const dividend = divisor * quotient + remainder;
+    return task(pair('Quel est le reste de cette division ?', 'What is the remainder of this division?'),
+      equation(dividend, '÷', divisor), remainder,
+      equation(dividend, '=', '(', divisor, '×', quotient, ')', '+', remainder));
+  },
+  elapsed(kind) {
+    const start = 60 * rand(8, 15) + 5 * rand(1, kind === 'within' ? 8 : 11);
+    const toNextHour = 60 - start % 60;
+    const afterHour = kind === 'long' ? rand(12, 24) * 5 : rand(1, 6) * 5;
+    const answer = kind === 'within' ? 5 * rand(1, toNextHour / 5 - 1) : toNextHour + afterHour;
+    const at = (time, language) => {
+      const hour = String(Math.floor(time / 60));
+      const minute = String(time % 60).padStart(2, '0');
+      return language === 'fr' ? hour + ' h ' + minute : hour + ':' + minute;
+    };
+    const prompt = both(language => language === 'fr'
+      ? `Combien de minutes s’écoulent entre ${at(start, language)} et ${at(start + answer, language)} ?`
+      : `How many minutes pass between ${at(start, language)} and ${at(start + answer, language)}?`);
+    const calculation = kind === 'within'
+      ? equation((start + answer) % 60, '−', start % 60, '=', answer, 'min')
+      : equation(toNextHour, '+', afterHour, '=', answer, 'min');
+    return task(prompt, null, answer, calculation);
+  },
+  convertUnit(kinds, precision) {
+    const [large, small, factor] = pick(units[pick(kinds.split(','))]);
+    const amount = precision === 'whole' ? rand(2, 9) : pick([1.25, 1.5, 1.75, 2.4, 3.05, 4.2, 5.75]);
+    const equivalent = clean(amount * factor);
+    const reverse = Math.random() < 0.5;
+    const [start, fromUnit, answer, toUnit, op] = reverse ? [equivalent, small, amount, large, '÷']
+      : [amount, large, equivalent, small, '×'];
+    return task(pair('Complète la conversion.', 'Complete the conversion.'),
+      equation(start, fromUnit, '=', '?', toUnit), answer,
+      equation(1, large, '=', factor, small, '·', start, op, factor, '=', answer, toUnit));
+  },
+  rectangle(kinds) {
+    const area = pick(kinds.split(',')) === 'area';
+    const length = rand(6, 14);
+    const width = rand(3, length - 1);
+    const prompt = area ? pair('Quelle est l’aire du rectangle, en cm² ?', 'What is the area of the rectangle, in cm²?')
+      : pair('Quel est le périmètre du rectangle, en cm ?', 'What is the perimeter of the rectangle, in cm?');
+    const answer = area ? length * width : 2 * (length + width);
+    const dimensions = both(language => language === 'fr' ? `Longueur ${length} cm · Largeur ${width} cm`
+      : `Length ${length} cm · Width ${width} cm`);
+    const calculation = area ? equation(length, '×', width, '=', answer, 'cm²')
+      : equation(2, '×', '(', length, '+', width, ')', '=', answer, 'cm');
+    return task(prompt, dimensions, answer, calculation);
+  },
+  moneyChange(kind) {
+    const quantity = kind === 'several' ? rand(2, 4) : 1;
+    const price = rand(5, 19) * 25;
+    const bill = kind === 'several' ? (price * quantity < 1000 ? 1000 : 2000) : 500;
+    const answer = (bill - quantity * price) / 100;
+    const money = (pence, language) => currencies[language].format(pence / 100);
+    const prompt = both(language => {
+      const unit = language === 'fr' ? `un carnet coûte ${money(price, language)}` : `one notebook costs ${money(price, language)}`;
+      const items = quantity === 1 ? pair('un carnet', 'one notebook') : pair(quantity + ' carnets', quantity + ' notebooks');
+      return language === 'fr' ? `À la papeterie, ${unit}. Tu achètes ${items.fr} et tu paies avec ${money(bill, language)}. Combien d’euros te rend-on ?`
+        : `At the shop, ${unit}. You buy ${items.en} and pay with ${money(bill, language)}. How many pounds do you get back?`;
+    });
+    const calculation = both(language => `${money(bill, language)} − ${money(price * quantity, language)} = ${money(bill - price * quantity, language)}`);
+    const explanation = quantity === 1 ? calculation : both(language => `${quantity} × ${money(price, language)} = ${money(price * quantity, language)}. ${calculation[language]}.`);
+    return task(prompt, null, answer, explanation);
+  },
+  proportional(kind) {
+    const flour = 50 * rand(2, 6);
+    const copies = rand(2, 4);
+    const combine = kind === 'combine';
+    const group = rand(2, 5) * (combine ? 2 : 1);
+    const target = group * copies + (combine ? group / 2 : 0);
+    const answer = flour * copies + (combine ? flour / 2 : 0);
+    const prompt = pair(
+      `Il faut ${flour} g de farine pour ${group} portions. Combien de grammes faut-il pour ${target} portions ?`,
+      `You need ${flour} g of flour for ${group} portions. How many grams do you need for ${target} portions?`);
+    const calculation = combine
+      ? equation(copies, '×', flour, '+', flour / 2, '=', answer, 'g')
+      : equation(copies, '×', flour, '=', answer, 'g');
+    const explanation = combine ? both(language => {
+      const split = equation(target, '=', copies, '×', group, '+', group / 2)[language];
+      return language === 'fr' ? `${split}. Pour une demi-recette, prends la moitié de la farine. ${calculation.fr}.`
+        : `${split}. Use half the flour for half a batch. ${calculation.en}.`;
+    }) : calculation;
+    return task(prompt, null, answer, explanation);
+  },
+  fractionOf(denominators) {
+    const denominator = from(denominators);
+    const numerator = rand(1, denominator - 1);
+    const onePart = rand(2, 12) * pick([1, 10]);
+    const total = denominator * onePart;
+    const written = fraction(denominator, numerator);
+    const answer = numerator * onePart;
+    const prompt = pair('Quel est le résultat, en grammes ?', 'What is the result in grams?');
+    return task(prompt, pair(`${written} de ${total} g`, `${written} of ${total} g`), answer,
+      equation(total, '÷', denominator, '=', onePart, 'g', '·', onePart, '×', numerator, '=', answer, 'g'));
+  },
+  fractionSum(kind) {
+    const denominator = pick([3, 4, 5, 6, 8, 10]);
+    const scale = kind === 'equivalent' ? 2 : 1;
+    const common = denominator * scale;
+    const a = rand(1, denominator - 1);
+    const b = rand(1, common - 1);
+    const answer = a * scale + b;
+    const first = fraction(denominator, a);
+    const second = fraction(common, b);
+    const result = fraction(common, answer);
+    const explanation = scale === 1 ? equation(first, '+', second, '=', result)
+      : equation(first, '=', fraction(common, a * scale), '·', fraction(common, a * scale), '+', second, '=', result);
+    const prompt = pair('Trouve le numérateur manquant.', 'Find the missing numerator.');
+    return task(prompt, equation(first, '+', second, '=', '?/' + common), answer, explanation);
   },
 };
 
