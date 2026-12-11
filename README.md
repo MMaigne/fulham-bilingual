@@ -16,6 +16,12 @@ Le jeu Year 6 propose les 13 régions de métropole, 11 villes, les 5 DROM et 4 
 
 Les favoris, la langue et les records sont conservés dans le navigateur.
 
+## Capitales à découvrir
+
+Jeu de géographie bilingue pour le Year 6. Les 51 capitales apparaissent une fois par série de tirages. Chaque photo est cachée par 24 cases. Une bonne réponse prolonge la série de réussites. Une erreur remet son compteur à zéro et propose une autre ville.
+
+La sélection reprend les États d’Europe, avec les micro-États, le Kosovo, Chypre, la Turquie, l’Arménie, l’Azerbaïdjan, la Géorgie et le Kazakhstan. Les [crédits des photos](games/capitals/places.js) précisent l’auteur, la licence et le fichier d’origine. Les images WebP sont des versions recadrées et redimensionnées, distribuées sous la licence de la photographie d’origine.
+
 ## Mode intelligent — pilote Year 6
 
 Ouvrir `mental.html?level=year-6&mode=intelligent` pour accéder au pilote Automne 2. Le bilan distingue les compétences et compare les réponses autonomes au niveau attendu. La vérification utilise de nouveaux exercices sur les compétences ciblées.

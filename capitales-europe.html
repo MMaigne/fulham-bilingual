@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Dévoile une vraie photo case par case et reconnais les capitales européennes. Un jeu de géographie bilingue pour le Year 6.">
+  <title>Capitales à découvrir | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="games/capitals/game.css">
+  <script type="module" src="games/capitals/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" aria-label="Français" aria-pressed="true" lang="fr">FR</button>
+      <button type="button" data-language="en" aria-label="English" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div></header>
+  <main class="shell capitals">
+    <a id="home-link" class="plain-button capital-back" href="./">Tous les jeux</a>
+    <header class="capital-heading">
+      <p class="capital-level" id="level">Year 6 · Géographie</p>
+      <h1 id="title">Capitales à découvrir</h1>
+      <p id="instructions">Ouvre le moins de cases possible, puis choisis la ville. Une erreur remet ta série à zéro.</p>
+    </header>
+    <section class="capital-workspace" aria-labelledby="question">
+      <figure class="capital-figure">
+        <div class="capital-board">
+          <img id="photo" width="864" height="576" alt="" hidden>
+          <div class="capital-grid" id="tiles" role="group" aria-label="Photo à dévoiler"></div>
+        </div>
+        <figcaption class="capital-credit" id="credit" hidden></figcaption>
+      </figure>
+      <div class="capital-panel">
+        <dl class="capital-scoreboard" id="counters" aria-label="Score et progression">
+          <div><dt id="tiles-label">Cases ouvertes</dt><dd id="tile-score" aria-live="polite">0 / 24</dd></div>
+          <div><dt id="streak-label">Villes de suite</dt><dd id="streak">0</dd></div>
+        </dl>
+        <h2 id="question" tabindex="-1">Quelle est cette capitale ?</h2>
+        <p id="status" class="capital-status"></p>
+        <div class="capital-choices" id="choices" role="group" aria-labelledby="question" aria-describedby="status"></div>
+        <section class="capital-result" id="result" aria-labelledby="result-title" hidden>
+          <h3 id="result-title" tabindex="-1"></h3>
+          <p id="result-detail"></p>
+        </section>
+        <button type="button" class="button button-primary capital-next" id="next" hidden>Capitale suivante</button>
+      </div>
+    </section>
+    <details class="capital-scope">
+      <summary id="scope"></summary>
+      <p id="scope-detail"></p>
+    </details>
+    <noscript>Active JavaScript pour jouer. / Enable JavaScript to play.</noscript>
+  </main>
+</body>
+</html>

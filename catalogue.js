@@ -47,6 +47,17 @@ export const games = [
     },
   },
   {
+    id: 'capitales-europe',
+    years: ['Year 6'],
+    subject: 'geo',
+    url: 'capitales-europe.html',
+    title: { fr: 'Capitales à découvrir', en: 'Hidden European capitals' },
+    description: {
+      fr: 'Dévoile une vraie photo case par case et reconnais la capitale en ouvrant le moins de cases possible.',
+      en: 'Uncover a real photo tile by tile and recognise the capital in as few moves as possible.',
+    },
+  },
+  {
     id: 'france',
     years: ['Year 6'],
     subject: 'geo',
