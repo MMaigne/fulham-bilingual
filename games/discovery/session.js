@@ -58,3 +58,17 @@ export function submitOrder(state, round, mode) {
 export function earnedPoint(state) {
   return state.outcome === 'correct' && state.attempts === 1 && !state.hinted;
 }
+
+export function evaluatePlan(plan, model) {
+  const selected = [...plan].map(id => model.options[id]);
+  if (!selected.length || selected.some(item => !item)) return false;
+  if (model.count && selected.length !== model.count) return false;
+  const cost = selected.reduce((total, item) => total + item.cost, 0);
+  return cost <= model.budget && model.metrics.every((metric, i) =>
+    selected.reduce((total, item) => total + item.values[i], 0) >= metric.min);
+}
+
+export function submitPlan(state, model, mode) {
+  if (state.outcome || !state.plan?.size) return null;
+  return answer(state, mode, evaluatePlan(state.plan, model));
+}

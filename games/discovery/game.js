@@ -6,10 +6,10 @@ import { collection, gameUrl } from './catalogue.js';
 import { history } from './history.js';
 import { geography } from './geography.js';
 import { science } from './science.js';
-import { maps, mapView } from './maps.js';
-import { media } from './media.js';
+import { maps as discoveryMaps, mapView } from './maps.js';
+import { media as discoveryMedia } from './media.js';
 import { labView } from './labs.js';
-import { earnedPoint, newRound, submitChoice, submitMap, submitOrder, toggleOrderItem } from './session.js';
+import { earnedPoint, newRound, submitChoice, submitMap, submitOrder, submitPlan, toggleOrderItem } from './session.js';
 
 const strings = {
   heading: b('Histoire, géographie et sciences', 'History, geography and science'),
@@ -29,13 +29,23 @@ const strings = {
   history: b('Histoire', 'History'), geo: b('Géographie', 'Geography'), science: b('Sciences', 'Science'),
 };
 const labels = { history: '⌛', geo: '◎', science: '⚗' };
-const programs = { ...history, ...geography, ...science };
 const params = new URLSearchParams(location.search);
-const game = collection.find(entry => entry.id === params.get('jeu'));
+const themed = document.body.hasAttribute('data-themes') ? await import('../themes/index.js?v=1') : null;
+const sectionTitles = {
+  all: b('Mini-jeux CM2 / Year 6', 'Year 6 mini-games'),
+  history: b('Histoire', 'History'),
+  geo: b('Géographie', 'Geography'),
+  'fr-uk': b('France vs UK', 'France vs UK'),
+};
+const section = Object.hasOwn(sectionTitles, params.get('section')) ? params.get('section') : 'all';
+const programs = themed?.programs ?? { ...history, ...geography, ...science };
+const maps = themed ? { ...discoveryMaps, ...themed.atlas } : discoveryMaps;
+const media = themed ? { ...discoveryMedia, ...themed.photos } : discoveryMedia;
+const game = (themed?.collection ?? collection).find(entry => entry.id === params.get('jeu'));
 const modes = ['learn', 'practice', 'challenge'];
 const content = byId('discovery-content');
 let language = getLanguage();
-let mode = modes.includes(params.get('mode')) ? params.get('mode') : 'learn';
+let mode = modes.includes(params.get('mode')) ? params.get('mode') : themed ? 'practice' : 'learn';
 let missionIndex = 0;
 let missions = [];
 let results = [];
@@ -46,7 +56,7 @@ let startedAt;
 const l = key => strings[key][language];
 const tr = value => value[language];
 
-const competition = game ? createCompetition(byId('competition'), {
+const competition = game && !themed ? createCompetition(byId('competition'), {
   language: () => language, board: () => 'discovery/' + game.id,
   start: () => startMode('challenge', true), quit: () => startMode('learn', true),
 }) : null;
@@ -92,15 +102,29 @@ function setMeta() {
   text(byId('game-title'), game ? tr(game.title) : l('heading'));
   text(byId('game-description'), game ? tr(game.description) : l('summary'));
   text(byId('back-to-site'), l('site'));
-  text(byId('back-to-collection'), l('heading'));
+  if (themed) {
+    const current = game?.section ?? section;
+    const back = byId('back-to-collection');
+    back.href = 'themes.html' + (current === 'all' ? '' : '?section=' + current);
+    text(back, tr(sectionTitles[current]));
+    if (!game) {
+      text(byId('game-title'), tr(sectionTitles[section]));
+      text(byId('game-description'), language === 'fr'
+        ? 'Choisis un mini-jeu pour t’entraîner en CM2 / Year 6.'
+        : 'Choose a Year 6 mini-game to practise.');
+      document.title = tr(sectionTitles[section]) + ' | Fulham Bilingual';
+    }
+  } else text(byId('back-to-collection'), l('heading'));
   if (!game) return;
   text(byId('game-meta'), `${game.year} · ${l(game.subject)}`);
-  const favourite = byId('discovery-favourite');
-  const active = isFavourite(game.id);
-  favourite.hidden = false;
-  favourite.setAttribute('aria-label', l('favourite'));
-  text(favourite, active ? '♥' : '♡');
-  toggle(favourite, active);
+  if (!themed) {
+    const favourite = byId('discovery-favourite');
+    const active = isFavourite(game.id);
+    favourite.hidden = false;
+    favourite.setAttribute('aria-label', l('favourite'));
+    text(favourite, active ? '♥' : '♡');
+    toggle(favourite, active);
+  }
   byId('back-to-collection').hidden = false;
   byId('game-modes').hidden = false;
   byId('game-modes').setAttribute('aria-label', l('modes'));
@@ -111,7 +135,35 @@ function setMeta() {
   }
 }
 
+function renderThemedCollection() {
+  const tabs = element('nav', 'theme-tabs');
+  tabs.setAttribute('aria-label', language === 'fr' ? 'Sections des jeux' : 'Game sections');
+  for (const [id, label] of Object.entries(sectionTitles)) {
+    const link = element('a', '', id === 'all' ? (language === 'fr' ? 'Tous les thèmes' : 'All topics') : tr(label));
+    link.href = id === 'all' ? 'themes.html' : 'themes.html?section=' + id;
+    if (section === id) link.setAttribute('aria-current', 'page');
+    tabs.append(link);
+  }
+  const groups = themed.themeGroups.filter(group => section === 'all' || group.section === section);
+  const blocks = groups.map(group => {
+    const block = element('section', 'theme-group');
+    const list = element('ul', 'theme-list');
+    for (const item of group.games) {
+      const row = element('li');
+      const link = element('a');
+      link.href = themed.gameUrl(item.id);
+      link.append(element('strong', '', tr(item.title)), element('span', '', tr(item.description)));
+      row.append(link);
+      list.append(row);
+    }
+    block.append(element('h2', '', tr(group.name)), list);
+    return block;
+  });
+  content.replaceChildren(tabs, ...blocks);
+}
+
 function renderCollection() {
+  if (themed) { renderThemedCollection(); return; }
   const list = element('div', 'discovery-list');
   for (const year of new Set(collection.map(entry => entry.year))) {
     const group = element('section', 'discovery-year');
@@ -160,7 +212,7 @@ function nextRound() {
   }
   if (mode === 'challenge') {
     const earned = results.filter(result => result.earned).length;
-    competition.complete({ score: earned });
+    competition?.complete({ score: earned });
     saveRecord(game.id, 'challenge', missions.length, earned, (performance.now() - startedAt) / 1000);
   }
   render('#mission-title');
@@ -187,6 +239,7 @@ function renderChoices() {
     const button = action(`choice-${index}`, name,
       () => response(submitChoice(state, round, mode, index), '#feedback-title'), 'mission-option');
     choiceFeedback(button, index);
+    if (round.reveal && !state.tiles?.size) button.disabled = true;
     addIcon(button, round.icons?.[index]);
     options.append(button);
   }
@@ -266,6 +319,78 @@ function makeMedia(key) {
   return figure;
 }
 
+function renderMedia(mission) {
+  const keys = Array.isArray(round.media) ? round.media : [round.media];
+  if (round.reveal && !state.outcome && media[keys[0]]) {
+    const board = element('div', 'theme-reveal');
+    const picture = element('img');
+    picture.src = media[keys[0]].file;
+    picture.alt = language === 'fr' ? 'Image à reconnaître' : 'Picture to identify';
+    const grid = element('div', 'theme-reveal-grid');
+    state.tiles ??= new Set();
+    for (let i = 1; i <= 4; i++) {
+      const tile = action('tile-' + i, String(i), () => {
+        state.tiles.add(i);
+        render(state.tiles.size < 4
+          ? '[data-action^="tile-"]:not([disabled])' : '[data-action^="choice-"]:enabled');
+      }, '');
+      tile.setAttribute('aria-label', (language === 'fr' ? 'Ouvrir la case ' : 'Reveal tile ') + i);
+      tile.disabled = state.tiles.has(i);
+      if (tile.disabled) tile.classList.add('revealed');
+      grid.append(tile);
+    }
+    board.append(picture, grid);
+    mission.append(board, element('p', 'theme-counter', language === 'fr'
+      ? 'Cases ouvertes · ' + state.tiles.size + ' / 4'
+      : 'Tiles opened · ' + state.tiles.size + ' / 4'));
+    return;
+  }
+  const figures = keys.map(makeMedia).filter(Boolean);
+  if (figures.length === 1) mission.append(figures[0]);
+  if (figures.length > 1) {
+    const pair = element('div', 'theme-media-pair');
+    pair.append(...figures);
+    mission.append(pair);
+  }
+}
+
+function renderPlan(mission) {
+  state.plan ??= new Set();
+  const { model } = round;
+  const selected = [...state.plan].map(i => model.options[i]);
+  const cost = selected.reduce((total, item) => total + item.cost, 0);
+  const labels = element('ul', 'theme-scenario-list');
+  labels.append(element('li', '', (language === 'fr' ? 'Budget utilisé' : 'Budget used') + ' · ' + cost + ' / ' + model.budget));
+  for (const [i, metric] of model.metrics.entries()) {
+    const achieved = selected.reduce((total, item) => total + item.values[i], 0);
+    labels.append(element('li', '', tr(metric.label) + ' · ' + achieved + ' / ' + metric.min));
+  }
+  if (model.count) labels.append(element('li', '', (language === 'fr' ? 'Choix' : 'Choices') + ' · ' + selected.length + ' / ' + model.count));
+  const options = element('div', 'mission-options');
+  for (const [i, item] of model.options.entries()) {
+    const details = [item.cost + (language === 'fr' ? ' unités' : ' units'), ...item.values.map((value, j) => tr(model.metrics[j].label) + ' +' + value)];
+    const pick = action('plan-' + i, tr(item.label) + ' · ' + details.join(' · '), () => {
+      if (state.plan.has(i)) state.plan.delete(i);
+      else state.plan.add(i);
+      flash = null;
+      render('[data-action="plan-' + i + '"]');
+    }, 'mission-option');
+    toggle(pick, state.plan.has(i));
+    if (state.plan.has(i)) pick.dataset.state = 'success';
+    pick.disabled = Boolean(state.outcome);
+    options.append(pick);
+  }
+  const panel = element('div', 'theme-scenario');
+  panel.append(labels, options);
+  if (!state.outcome) {
+    const check = action('verify-plan', language === 'fr' ? 'Vérifier mes choix' : 'Check my choices',
+      () => response(submitPlan(state, model, mode), '#feedback-title'));
+    check.disabled = !state.plan.size;
+    panel.append(check);
+  }
+  mission.append(panel);
+}
+
 function makeDocuments(documents) {
   const block = element('div', 'mission-supports');
   for (const item of documents) {
@@ -287,7 +412,7 @@ function renderMap(mission) {
   const photo = makeMedia(round.media);
   const panel = element('div', `observation-grid${photo ? ' with-media' : ''}`);
   panel.append(mapView(chart, {
-    language, showNames: mode === 'learn' || state.hinted,
+    language, showNames: mode === 'learn' || state.hinted || round.names,
     marks: state.route, success: new Set(finished ? solution : []), failed: state.mistakes, trail: finished ? solution : state.route,
     onSelect: finished ? null : id => response(submitMap(state, round, mode, id), `.map-marker[data-selection="${id}"]`),
   }));
@@ -351,7 +476,7 @@ function appendSources() {
   if (!sources.length) return;
   const block = element('details', 'discovery-references');
   block.append(element('summary', '', l('docs')));
-  for (const entry of sources) block.append(external(entry.label, entry.url));
+  for (const entry of sources) block.append(external(typeof entry.label === 'string' ? entry.label : tr(entry.label), entry.url));
   content.append(block);
 }
 
@@ -409,14 +534,12 @@ function render(focus) {
   }
   intro.append(audio);
   mission.append(intro, heading(tr(round.prompt)));
-  if (round.type !== 'map') {
-    const photo = makeMedia(round.media);
-    if (photo) mission.append(photo);
-  }
+  if (round.type !== 'map') renderMedia(mission);
   if (round.documents) mission.append(makeDocuments(round.documents));
   if (round.type === 'map') renderMap(mission);
   else if (round.type === 'lab') renderLab(mission);
   else if (round.type === 'order') renderOrder(mission);
+  else if (round.type === 'plan') renderPlan(mission);
   else mission.append(renderChoices());
   renderFeedback(mission);
   const actions = element('div', 'mission-actions');
@@ -448,8 +571,8 @@ for (const button of document.querySelectorAll('[data-language]')) {
 if (game) {
   for (const option of modes) {
     const button = action(null, l(option), () => {
-      if (mode !== option || competition.active) {
-        competition.leave();
+      if (mode !== option || competition?.active) {
+        competition?.leave();
         startMode(option, true);
       }
     }, '');

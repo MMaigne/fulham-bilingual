@@ -23,6 +23,25 @@ export const subjects = [
 
 export const games = [
   {
+    id: 'themes-history', years: ['Year 6'], subject: 'history', url: 'themes.html?section=history',
+    title: { fr: 'Histoire · Mini-jeux CM2', en: 'History · Year 6 mini-games' },
+    description: { fr: 'Frises, archives et enquêtes de la Révolution à nos jours.', en: 'Timelines, archives and enquiries from the Revolution to the present.' },
+    image: 'games/themes/photos/sacre.webp',
+  },
+  {
+    id: 'themes-geo', years: ['Year 6'], subject: 'geo', url: 'themes.html?section=geo',
+    title: { fr: 'Géographie · Mini-jeux CM2', en: 'Geography · Year 6 mini-games' },
+    description: { fr: 'Explore des cartes, organise un trajet, partage l’eau ou aménage Fulham.', en: 'Explore maps, plan a journey, share water or redesign Fulham.' },
+    image: 'games/themes/photos/bordeaux.webp',
+  },
+  {
+    id: 'fr-uk', years: ['Year 6'], subject: 'geo', url: 'themes.html?section=fr-uk',
+    title: { fr: 'France vs UK', en: 'France vs UK' },
+    description: { fr: 'Compare les deux pays à travers leurs paysages, leur histoire et la vie quotidienne.', en: 'Compare landscapes, history and everyday life on both sides of the Channel.' },
+    image: 'games/themes/photos/tower.webp',
+  },
+
+  {
     id: 'vocabulaire-cm2',
     years: ['Year 6'],
     subject: 'fr',
