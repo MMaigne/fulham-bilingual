@@ -7,8 +7,8 @@
   <meta name="description" content="Dévoile une vraie photo case par case et reconnais les capitales européennes. Un jeu de géographie bilingue pour le Year 6.">
   <title>Capitales à découvrir | Fulham Bilingual</title>
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="games/capitals/game.css">
-  <script type="module" src="games/capitals/game.js"></script>
+  <link rel="stylesheet" href="games/capitals/game.css?v=2">
+  <script type="module" src="games/capitals/game.js?v=2"></script>
 </head>
 <body>
   <header class="site-header"><div class="shell topbar">
@@ -23,11 +23,11 @@
     <header class="capital-heading">
       <p class="capital-level" id="level">Year 6 · Géographie</p>
       <h1 id="title">Capitales à découvrir</h1>
-      <p id="instructions">Ouvre le moins de cases possible, puis choisis la ville. Une erreur remet ta série à zéro.</p>
+      <p id="instructions">Ouvre le moins de cases possible, puis choisis la ville. Une erreur remet la série et le score à zéro.</p>
     </header>
     <section class="capital-workspace" aria-labelledby="question">
       <figure class="capital-figure">
-        <div class="capital-board">
+        <div class="capital-board" id="board" tabindex="-1">
           <img id="photo" width="864" height="576" alt="" hidden>
           <div class="capital-grid" id="tiles" role="group" aria-label="Photo à dévoiler"></div>
         </div>
@@ -37,6 +37,8 @@
         <dl class="capital-scoreboard" id="counters" aria-label="Score et progression">
           <div><dt id="tiles-label">Cases ouvertes</dt><dd id="tile-score" aria-live="polite">0 / 24</dd></div>
           <div><dt id="streak-label">Villes de suite</dt><dd id="streak">0</dd></div>
+          <div><dt id="points-label">Points</dt><dd id="points">0</dd></div>
+          <div><dt id="best-label">Record sur cet appareil</dt><dd id="best">0</dd></div>
         </dl>
         <h2 id="question" tabindex="-1">Quelle est cette capitale ?</h2>
         <p id="status" class="capital-status"></p>
@@ -51,6 +53,7 @@
     <details class="capital-scope">
       <summary id="scope"></summary>
       <p id="scope-detail"></p>
+      <p id="scoring-rule"></p>
     </details>
     <noscript>Active JavaScript pour jouer. / Enable JavaScript to play.</noscript>
   </main>

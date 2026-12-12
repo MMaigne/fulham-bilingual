@@ -18,7 +18,7 @@ Les favoris, la langue et les records sont conservés dans le navigateur.
 
 ## Capitales à découvrir
 
-Jeu de géographie bilingue pour le Year 6. Les 51 capitales apparaissent une fois par série de tirages. Chaque photo est cachée par 24 cases. Une bonne réponse prolonge la série de réussites. Une erreur remet son compteur à zéro et propose une autre ville.
+Jeu de géographie bilingue pour le Year 6. Les 51 capitales apparaissent une fois par série de tirages. Chaque photo est cachée par 24 cases. Une bonne réponse prolonge la série et rapporte de 1 à 24 points, selon le nombre de cases ouvertes. Une erreur remet la série et le score à zéro et propose une autre ville. Le meilleur score est conservé sur l’appareil.
 
 La sélection reprend les États d’Europe, avec les micro-États, le Kosovo, Chypre, la Turquie, l’Arménie, l’Azerbaïdjan, la Géorgie et le Kazakhstan. Les [crédits des photos](games/capitals/places.js) précisent l’auteur, la licence et le fichier d’origine. Les images WebP sont des versions recadrées et redimensionnées, distribuées sous la licence de la photographie d’origine.
 

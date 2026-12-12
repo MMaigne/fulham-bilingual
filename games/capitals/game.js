@@ -1,10 +1,13 @@
-import { getLanguage, setLanguage } from '../../lib/preferences.js';
+import { getLanguage, getRecord, saveRecord, setLanguage } from '../../lib/preferences.js';
 import { byId, element, showLanguage, text } from '../../lib/ui.js';
-import { cities } from './places.js';
-import { copy } from './copy.js';
-import { createGame, tileCount } from './round.js';
+import { cities } from './places.js?v=2';
+import { copy } from './copy.js?v=2';
+import { createGame, tileCount } from './round.js?v=2';
 
 const game = createGame(cities);
+const gameId = 'capitales-europe';
+const recordRound = 'points';
+const maxPoints = cities.length * tileCount;
 const photo = byId('photo');
 const tiles = byId('tiles');
 const choices = byId('choices');
@@ -38,6 +41,7 @@ const choiceButtons = Array.from({ length: 4 }, (_, index) => {
     const choice = round.choices[index];
     if (photoState !== 'ready' || !game.guess(choice.id)) return;
     picked = choice.id;
+    if (round.result === 'correct') saveRecord(gameId, recordRound, maxPoints, game.points, 0);
     renderRound();
     byId('result-title').focus();
   });
@@ -53,7 +57,10 @@ function updateLabels() {
   text(byId('home-link'), labels.home);
   text(byId('tiles-label'), labels.tiles);
   text(byId('streak-label'), labels.streak);
+  text(byId('points-label'), labels.points);
+  text(byId('best-label'), labels.best);
   text(byId('scope'), labels.scope(cities.length));
+  text(byId('scoring-rule'), labels.scoringRule(tileCount));
   text(byId('scope-detail'), labels.scopeDetail);
   tiles.setAttribute('aria-label', labels.tileGroup);
   byId('counters').setAttribute('aria-label', labels.counters);
@@ -91,6 +98,8 @@ function updateChoices() {
 function updateCounters() {
   text(byId('tile-score'), round.opened.size + ' / ' + tileCount);
   text(byId('streak'), game.streak);
+  text(byId('points'), game.points);
+  text(byId('best'), getRecord(gameId, recordRound, maxPoints).score);
 }
 
 function showCredit() {
@@ -100,6 +109,10 @@ function showCredit() {
   original.href = city.credit.source;
   const license = element('a', '', city.credit.license);
   license.href = city.credit.licenseUrl;
+  for (const link of [original, license]) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
   credit.replaceChildren(
     element('strong', '', city.landmark[language]),
     document.createTextNode(' · ' + labels.photo + ' ' + city.credit.author + ' · '),
@@ -118,13 +131,13 @@ function renderRound() {
   result.hidden = !round.result;
   credit.hidden = !round.result;
   next.hidden = !round.result && photoState !== 'error';
-  text(next, round.result === 'wrong' ? labels.restart : labels.next);
+  text(next, round.complete ? labels.replay : round.result === 'wrong' ? labels.restart : labels.next);
   if (!round.result) return;
 
   const city = round.city;
   result.dataset.outcome = round.result;
-  text(byId('result-title'), labels[round.result](city.name[language], city.country[language]));
-  text(byId('result-detail'), round.result === 'correct' ? labels.solved(round.opened.size) : labels.reset);
+  text(byId('result-title'), round.complete ? labels.complete(cities.length) : labels[round.result](city.name[language], city.country[language]));
+  text(byId('result-detail'), round.result === 'correct' ? labels.solved(round.opened.size, round.earned) : labels.reset);
   photo.alt = city.landmark[language] + ' · ' + city.name[language];
   showCredit();
 }
@@ -136,10 +149,12 @@ function startRound(focus = false) {
   photo.alt = '';
   photoState = 'loading';
   renderRound();
-  if (focus) byId('question').focus();
+  if (focus) byId('board').focus();
 
   const active = round;
-  photo.src = new URL('./photos/' + round.city.id + '.webp', import.meta.url).href;
+  const imageBase = './photos/' + round.city.id + '.webp';
+  const version = ['li', 'pt', 'xk'].includes(round.city.id) ? '?v=2' : '';
+  photo.src = new URL(imageBase + version, import.meta.url).href;
   photo.decode().then(() => {
     if (round !== active) return;
     photoState = 'ready';

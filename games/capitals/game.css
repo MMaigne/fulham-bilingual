@@ -18,7 +18,9 @@
   overflow: hidden;
   position: relative;
   aspect-ratio: 3 / 2;
+  scroll-margin-block: .6rem;
 }
+.capital-board:focus { outline: none; }
 .capital-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .capital-grid {
   position: absolute;

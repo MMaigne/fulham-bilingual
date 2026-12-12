@@ -59,3 +59,43 @@ test('the shuffle never repeats the last capital when the deck starts again', ()
     assert.notEqual(revealed[index], revealed[index - 1]);
   }
 });
+
+test('opening fewer tiles earns more points and a wrong guess resets the total', () => {
+  const game = createGame(cities, () => .41);
+  let round = game.next();
+  assert(game.reveal(0));
+  assert.equal(game.guess(round.city.id), 'correct');
+  assert.equal(round.earned, 24);
+  assert.equal(game.points, 24);
+  round = game.next();
+  for (let tile = 0; tile < tileCount; tile++) assert(game.reveal(tile));
+  assert.equal(game.guess(round.city.id), 'correct');
+  assert.equal(round.earned, 1);
+  assert.equal(game.points, 25);
+  round = game.next();
+  assert(game.reveal(0));
+  assert.equal(game.guess(round.choices.find(choice => choice !== round.city).id), 'wrong');
+  assert.equal(game.points, 0);
+  assert.equal(game.streak, 0);
+});
+
+test('after a loss, winning means recognising each capital in the same streak', () => {
+  const sample = cities.slice(0, 7);
+  const game = createGame(sample, () => .41);
+  const first = game.next();
+  assert(game.reveal(0));
+  assert.equal(game.guess(first.choices.find(choice => choice !== first.city).id), 'wrong');
+  const visited = new Set();
+  for (let index = 0; index < sample.length; index++) {
+    const round = game.next();
+    assert(!visited.has(round.city.id));
+    visited.add(round.city.id);
+    assert(game.reveal(0));
+    assert.equal(game.guess(round.city.id), 'correct');
+    assert.equal(round.complete, index === sample.length - 1);
+  }
+  const fresh = game.next();
+  assert(fresh.city);
+  assert.equal(game.points, 0);
+  assert.equal(game.streak, 0);
+});

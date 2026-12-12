@@ -198,7 +198,7 @@ export const cities = [
     name: {"fr": "Pristina", "en": "Pristina"},
     country: {"fr": "Kosovo", "en": "Kosovo"},
     landmark: {"fr": "Bibliothèque nationale du Kosovo", "en": "National Library of Kosovo"},
-    credit: {"author": "Alchaemia/Trim Kabashi", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:LibraryPrishtina.JPG"},
+    credit: {"author": "Luctor", "license": "CC0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "source": "https://commons.wikimedia.org/wiki/File:20260604_National_Library_Pristina_Kosovo.jpg"},
   },
   {
     id: "lv",
@@ -214,7 +214,7 @@ export const cities = [
     name: {"fr": "Vaduz", "en": "Vaduz"},
     country: {"fr": "Liechtenstein", "en": "Liechtenstein"},
     landmark: {"fr": "Château de Vaduz", "en": "Vaduz Castle"},
-    credit: {"author": "Extraordinary", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Schlossvaduzvineyards.jpg"},
+    credit: {"author": "User: (WT-shared) Ypsilonatshared at wts wikivoyage", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Vaduz_Castle.JPG"},
   },
   {
     id: "lt",
@@ -302,7 +302,7 @@ export const cities = [
     name: {"fr": "Lisbonne", "en": "Lisbon"},
     country: {"fr": "Portugal", "en": "Portugal"},
     landmark: {"fr": "Tour de Belém", "en": "Belém Tower"},
-    credit: {"author": "Alvesgaspar", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "source": "https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg"},
+    credit: {"author": "Rehman Abubakr", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Belem_Tower_-_April_2019_(2).jpg"},
   },
   {
     id: "ro",
