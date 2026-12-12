@@ -7,8 +7,9 @@
   <meta name="description" content="Dévoile une vraie photo case par case et reconnais les capitales européennes. Un jeu de géographie bilingue pour le Year 6.">
   <title>Capitales à découvrir | Fulham Bilingual</title>
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="games/capitals/game.css?v=2">
-  <script type="module" src="games/capitals/game.js?v=2"></script>
+  <link rel="stylesheet" href="assets/competition.css">
+  <link rel="stylesheet" href="games/capitals/game.css?v=3">
+  <script type="module" src="games/capitals/game.js?v=3"></script>
 </head>
 <body>
   <header class="site-header"><div class="shell topbar">
@@ -25,6 +26,7 @@
       <h1 id="title">Capitales à découvrir</h1>
       <p id="instructions">Ouvre le moins de cases possible, puis choisis la ville. Une erreur remet la série et le score à zéro.</p>
     </header>
+    <div id="competition" class="competition"></div>
     <section class="capital-workspace" aria-labelledby="question">
       <figure class="capital-figure">
         <div class="capital-board" id="board" tabindex="-1">

@@ -1,3 +1,4 @@
+import { createCompetition } from '../../lib/competition.js';
 import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, starsFor, toggleFavourite } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
 import { levels, periods, recordId, title, tracks } from './config.js';
@@ -29,6 +30,12 @@ let interval;
 const strings = () => copy[language];
 const t = key => strings()[key];
 document.body.dataset.stage = level.index <= 1 ? 'early' : level.index <= 4 ? 'middle' : 'upper';
+
+const competition = createCompetition(byId('competition'), {
+  language: () => language, board: () => ['mental', level.index, period, track].join('/'),
+  start: () => { mode = 'challenge'; startSession(); },
+  quit: returnToMenu,
+});
 
 function button(label, className, action) {
   const node = element('button', className, label);
@@ -66,6 +73,7 @@ function updateHeader() {
 }
 
 function showMenu(focus) {
+  competition.setEntryVisible(true);
   const panel = section(t('choosePeriod'), 'period-title');
   const trackGroup = labelGroup(t('track'));
   trackGroup.className = 'track';
@@ -169,6 +177,7 @@ function stopClock() {
 }
 
 function startSession() {
+  competition.setEntryVisible(competition.active);
   stopClock();
   if (mode === 'intelligent') {
     startAdaptiveRound(createIntelligentMaths(track));
@@ -182,7 +191,7 @@ function startSession() {
     selected: undefined,
     draft: '',
     started: performance.now(),
-    timed: timed && mode === 'challenge' && level.index >= 2,
+    timed: !competition.active && timed && mode === 'challenge' && level.index >= 2,
     done: false,
   };
   showQuestion(true);
@@ -199,6 +208,7 @@ function startAdaptiveRound(adaptive) {
 }
 
 function returnToMenu() {
+  competition.leave();
   stopClock();
   session = null;
   showMenu('start');
@@ -434,6 +444,7 @@ function advance() {
     stopClock();
     session.done = true;
     session.score = session.responses.filter(response => response.correct).length;
+    competition.complete({ score: session.score });
     if (mode === 'challenge') {
       const id = recordId(period, track);
       const best = getRecord(level.gameId, id, level.length);
@@ -577,6 +588,7 @@ for (const control of document.querySelectorAll('[data-language]')) {
   control.addEventListener('click', () => {
     language = control.dataset.language;
     setLanguage(language);
+    competition.refresh();
     if (!session && !trackChosen) {
       track = language;
       skill = '';

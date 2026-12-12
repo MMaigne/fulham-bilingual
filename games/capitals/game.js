@@ -1,13 +1,20 @@
+import { createCompetition } from '../../lib/competition.js';
 import { getLanguage, getRecord, saveRecord, setLanguage } from '../../lib/preferences.js';
 import { byId, element, showLanguage, text } from '../../lib/ui.js';
 import { cities } from './places.js?v=2';
+import { places } from '../paris/places.js';
+import { parisCopy } from '../paris/copy.js';
 import { copy } from './copy.js?v=2';
-import { createGame, tileCount } from './round.js?v=2';
+import { createGame, tileCount as defaultSize } from './round.js?v=3';
 
-const game = createGame(cities);
-const gameId = 'capitales-europe';
+const area = document.body.dataset.photoGame;
+const bridges = area === 'paris-ponts';
+const pool = area ? places.filter(place => place.area === (bridges ? 'ponts' : 'monuments')) : cities;
+const tileCount = bridges ? 4 : defaultSize;
+const gameId = area || 'capitales-europe';
+let game = createGame(pool, Math.random, tileCount);
 const recordRound = 'points';
-const maxPoints = cities.length * tileCount;
+const maxPoints = pool.length * tileCount;
 const photo = byId('photo');
 const tiles = byId('tiles');
 const choices = byId('choices');
@@ -19,7 +26,16 @@ let language = getLanguage();
 let round;
 let picked;
 let photoState = 'loading';
-const strings = () => copy[language];
+const strings = () => area ? { ...copy[language], ...parisCopy(language, bridges) } : copy[language];
+
+function resetGame() {
+  game = createGame(pool, Math.random, tileCount);
+  startRound(true);
+}
+
+const competition = createCompetition(byId('competition'), {
+  language: () => language, board: () => area || 'capitals', start: resetGame, quit: resetGame,
+});
 
 const tileButtons = Array.from({ length: tileCount }, (_, index) => {
   const button = element('button', 'capital-tile', index + 1);
@@ -39,7 +55,10 @@ const choiceButtons = Array.from({ length: 4 }, (_, index) => {
   button.type = 'button';
   button.addEventListener('click', () => {
     const choice = round.choices[index];
+    const previous = game.run;
     if (photoState !== 'ready' || !game.guess(choice.id)) return;
+    if (round.result === 'wrong' && previous.length) competition.complete({ run: previous });
+    if (round.complete) competition.complete({ run: game.run });
     picked = choice.id;
     if (round.result === 'correct') saveRecord(gameId, recordRound, maxPoints, game.points, 0);
     renderRound();
@@ -59,7 +78,7 @@ function updateLabels() {
   text(byId('streak-label'), labels.streak);
   text(byId('points-label'), labels.points);
   text(byId('best-label'), labels.best);
-  text(byId('scope'), labels.scope(cities.length));
+  text(byId('scope'), labels.scope(pool.length));
   text(byId('scoring-rule'), labels.scoringRule(tileCount));
   text(byId('scope-detail'), labels.scopeDetail);
   tiles.setAttribute('aria-label', labels.tileGroup);
@@ -136,7 +155,7 @@ function renderRound() {
 
   const city = round.city;
   result.dataset.outcome = round.result;
-  text(byId('result-title'), round.complete ? labels.complete(cities.length) : labels[round.result](city.name[language], city.country[language]));
+  text(byId('result-title'), round.complete ? labels.complete(pool.length) : labels[round.result](city.name[language], city.country[language]));
   text(byId('result-detail'), round.result === 'correct' ? labels.solved(round.opened.size, round.earned) : labels.reset);
   photo.alt = city.landmark[language] + ' · ' + city.name[language];
   showCredit();
@@ -152,7 +171,7 @@ function startRound(focus = false) {
   if (focus) byId('board').focus();
 
   const active = round;
-  const imageBase = './photos/' + round.city.id + '.webp';
+  const imageBase = (area ? '../paris/photos/' : './photos/') + round.city.id + '.webp';
   const version = ['li', 'pt', 'xk'].includes(round.city.id) ? '?v=2' : '';
   photo.src = new URL(imageBase + version, import.meta.url).href;
   photo.decode().then(() => {
@@ -171,6 +190,7 @@ for (const button of document.querySelectorAll('[data-language]')) {
   button.addEventListener('click', () => {
     language = button.dataset.language;
     setLanguage(language);
+    competition.refresh();
     updateLabels();
     renderRound();
   });

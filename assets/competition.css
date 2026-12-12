@@ -1,0 +1,13 @@
+.competition { margin: .7rem 0 1rem; }
+.competition-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; }
+.competition-message { font-size:.9rem; }
+.competition-message:empty { display:none; }
+.competition-dialog { width:min(calc(100% - 2rem), 29rem); max-height:85vh; border:1px solid #d5d6e5; border-radius:1rem; padding:1.35rem; background:#fff; color:#21223b; }
+.competition-dialog::backdrop { background:#17172f8c; }
+.competition-dialog h2 { font-size:1.35rem; margin:0 0 .45rem; }
+.competition-form label { display:grid; gap:.25rem; margin-block:.65rem; font-weight:700; }
+.competition-form input { width:100%; min-height:2.6rem; padding:.45rem .65rem; border:1px solid #9293b0; border-radius:.5rem; font:inherit; }
+.competition-privacy { font-size:.85rem; margin:.6rem 0; }
+.competition-rankings ol { padding-left:1.65rem; }
+.competition-rankings li { padding:.35rem .15rem; }
+.competition-rankings li strong { float:right; }

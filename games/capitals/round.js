@@ -9,8 +9,8 @@ export function shuffled(items, random) {
   return copy;
 }
 
-export function createGame(cities, random = Math.random) {
-  const solved = new Set();
+export function createGame(cities, random = Math.random, tiles = tileCount) {
+  const solved = new Map();
   let deck = [];
   let previous;
   let round;
@@ -39,8 +39,9 @@ export function createGame(cities, random = Math.random) {
     next,
     get streak() { return solved.size; },
     get points() { return points; },
+    get run() { return [...solved]; },
     reveal(index) {
-      if (!round || round.result || !Number.isInteger(index) || index < 0 || index >= tileCount ||
+      if (!round || round.result || !Number.isInteger(index) || index < 0 || index >= tiles ||
           round.opened.has(index)) return false;
       round.opened.add(index);
       return true;
@@ -49,8 +50,8 @@ export function createGame(cities, random = Math.random) {
       if (!round || round.result || !round.opened.size || !round.choices.some(item => item.id === id)) return null;
       round.result = id === round.city.id ? 'correct' : 'wrong';
       if (round.result === 'correct') {
-        solved.add(id);
-        round.earned = tileCount + 1 - round.opened.size;
+        solved.set(id, round.opened.size);
+        round.earned = tiles + 1 - round.opened.size;
         points += round.earned;
         round.complete = solved.size === cities.length;
       } else {

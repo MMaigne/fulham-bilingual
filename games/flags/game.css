@@ -1,0 +1,8 @@
+.flag-modes { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:.8rem; }
+.flag-modes select { min-height:2.75rem; border:1px solid #b8b8cf; border-radius:.6rem; background:white; padding:.45rem .65rem; font:inherit; }
+.flag-workspace { display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items:start; gap:1rem; }
+.flag-frame { min-height: 15rem; display:grid; place-items:center; padding: 1.55rem; background:#ececf6; border-radius:1rem; border:1px solid #d5d6e5; }
+.flag-frame canvas { width:min(100%, 24rem); height:auto; object-fit:contain; }
+.flag-progress { margin:0 0 .45rem; color:#4a4b70; font-weight:700; }
+.flag-sources { margin-top:1rem; font-size:.8rem; }
+@media (max-width: 700px) { .flag-workspace {grid-template-columns: minmax(0, 1fr);} .flag-frame { min-height:10rem; } .flag-frame canvas { width:min(100%, 16rem); } }

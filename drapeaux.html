@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f5ff">
+  <meta name="description" content="Reconnais les drapeaux du monde en choisissant le pays correspondant.">
+  <title>Drapeaux d’Europe et du monde | Fulham Bilingual</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/competition.css">
+  <link rel="stylesheet" href="games/capitals/game.css?v=3">
+  <link rel="stylesheet" href="games/flags/game.css">
+  <script type="module" src="games/flags/game.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">F</span><span>Fulham <strong>Bilingual</strong></span></a>
+    <div class="language-toggle" role="group" aria-label="Langue / Language">
+      <button type="button" data-language="fr" aria-label="Français" aria-pressed="true" lang="fr">FR</button>
+      <button type="button" data-language="en" aria-label="English" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div></header>
+  <main class="shell capitals">
+    <a id="home-link" class="plain-button capital-back" href="./">Tous les jeux</a>
+    <header class="capital-heading">
+      <p class="capital-level" id="level">CM1–CM2 · Géographie</p>
+      <h1 id="title">Drapeaux d’Europe et du monde</h1>
+      <p id="instructions">Observe le drapeau et choisis le pays qui lui correspond.</p>
+    </header>
+    <div class="flag-modes" aria-label="Modes de jeu">
+      <label id="zone-label" for="zone">Continent</label>
+      <select id="zone"></select>
+      <button id="practice" class="button button-primary" type="button">Entraînement</button>
+      <button id="challenge" class="plain-button" type="button">Défi de 10 drapeaux</button>
+    </div>
+    <div id="competition" class="competition"></div>
+    <section class="flag-workspace" aria-labelledby="question">
+      <div class="flag-frame" id="flag-frame">
+        <canvas id="flag" width="240" height="156" role="img"></canvas>
+      </div>
+      <div class="capital-panel">
+        <p id="progress" class="flag-progress"></p>
+        <h2 id="question" tabindex="-1">À quel pays appartient ce drapeau ?</h2>
+        <div class="capital-choices" id="choices" role="group" aria-labelledby="question"></div>
+        <p id="feedback" aria-live="polite"></p>
+        <button id="next" class="button button-primary" type="button" hidden>Suivant</button>
+      </div>
+    </section>
+    <footer class="flag-sources"><a href="https://flagpedia.net/download/api">Flagpedia / FlagCDN</a> · <a href="https://github.com/mledoze/countries">mledoze/countries (ODbL)</a></footer>
+    <noscript>Active JavaScript pour jouer. / Enable JavaScript to play.</noscript>
+  </main>
+</body>
+</html>

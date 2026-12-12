@@ -1,3 +1,4 @@
+import { createCompetition } from '../../lib/competition.js';
 import { getLanguage, getRecord, saveRecord, setLanguage, starsFor } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
 import { copy } from './copy.js?v=3';
@@ -29,6 +30,13 @@ const nodes = Object.fromEntries([
 const previousRecordLabel = element('span', 'previous-record');
 previousRecordLabel.hidden = true;
 nodes['personal-best'].append(previousRecordLabel);
+
+const competition = createCompetition(byId('competition'), {
+  language: () => language, board: () => 'france/' + round,
+  start: () => { mode = 'challenge'; start(); nodes.question.focus(); },
+  quit: () => { mode = 'learn'; start(); },
+});
+competition.setEntryVisible(true);
 
 function recordId() {
   return rounds[round].recordId ?? round;
@@ -90,6 +98,7 @@ function advance() {
   state.index++;
   if (state.index === state.order.length) {
     state.done = true;
+    competition.complete({ score: state.score });
     if (mode === 'challenge') {
       state.newRecord = saveRecord(gameId, recordId(), state.order.length, state.score, state.seconds);
     }
@@ -278,11 +287,13 @@ function update() {
 
 createChoices(nodes.topics, Object.entries(rounds).map(([id, item]) => [id, item.icon]), topicButtons, id => {
   if (id === round) return;
+  competition.leave();
   round = id;
   start();
 }, 'topic-button');
 createChoices(nodes.modes, Object.entries(modeIcons), modeButtons, id => {
-  if (id === mode) return;
+  if (id === mode && !competition.active) return;
+  competition.leave();
   mode = id;
   start();
 }, 'mode-button');
@@ -291,6 +302,7 @@ for (const button of document.querySelectorAll('[data-language]')) {
   button.addEventListener('click', () => {
     language = button.dataset.language;
     setLanguage(language);
+    competition.refresh();
     refreshLanguage();
   });
 }

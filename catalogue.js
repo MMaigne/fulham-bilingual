@@ -58,6 +58,23 @@ export const games = [
     },
   },
   {
+    id: 'drapeaux', years: ['Year 5', 'Year 6'], subject: 'geo', url: 'drapeaux.html',
+    title: { fr: 'Drapeaux d’Europe et du monde', en: 'Flags of Europe and the world' },
+    description: { fr: 'Observe le drapeau entier et retrouve le pays. Entraîne-toi par continent ou relève un défi de dix drapeaux.', en: 'Match whole flags to their countries. Practise by continent or try a ten-flag challenge.' },
+  },
+  {
+    id: 'ponts-paris', years: ['Year 5', 'Year 6'], subject: 'geo', url: 'ponts-paris.html',
+    title: { fr: 'Ponts de Paris', en: 'Bridges of Paris' },
+    description: { fr: 'Associe chaque photo au bon pont de la Seine. Quatre cases à ouvrir au maximum.', en: 'Match each photo to the correct bridge over the Seine. Open up to four tiles.' },
+    image: 'games/paris/photos/p-alexandre.webp',
+  },
+  {
+    id: 'monuments-paris', years: ['Year 5', 'Year 6'], subject: 'geo', url: 'monuments-paris.html',
+    title: { fr: 'Monuments de Paris', en: 'Landmarks of Paris' },
+    description: { fr: 'Retrouve dix monuments parisiens en ouvrant le moins de cases possible.', en: 'Recognise ten Paris landmarks by uncovering the fewest tiles possible.' },
+    image: 'games/paris/photos/m-eiffel.webp',
+  },
+  {
     id: 'france',
     years: ['Year 6'],
     subject: 'geo',

@@ -1,3 +1,4 @@
+import { createCompetition } from '../../lib/competition.js';
 import { byId, element, showLanguage, text, toggle } from '../../lib/ui.js';
 import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, toggleFavourite } from '../../lib/preferences.js';
 import { bilingual as b } from './content.js';
@@ -44,6 +45,12 @@ let flash;
 let startedAt;
 const l = key => strings[key][language];
 const tr = value => value[language];
+
+const competition = game ? createCompetition(byId('competition'), {
+  language: () => language, board: () => 'discovery/' + game.id,
+  start: () => startMode('challenge', true), quit: () => startMode('learn', true),
+}) : null;
+competition?.setEntryVisible(true);
 
 function action(mark, title, handler, className = 'button button-primary') {
   const button = element('button', className, title);
@@ -98,7 +105,7 @@ function setMeta() {
   byId('game-modes').hidden = false;
   byId('game-modes').setAttribute('aria-label', l('modes'));
   document.querySelector('.discovery').dataset.subject = game.subject;
-  for (const button of byId('game-modes').querySelectorAll('button')) {
+  for (const button of byId('game-modes').querySelectorAll('button[data-mode]')) {
     text(button, l(button.dataset.mode));
     toggle(button, mode === button.dataset.mode);
   }
@@ -153,6 +160,7 @@ function nextRound() {
   }
   if (mode === 'challenge') {
     const earned = results.filter(result => result.earned).length;
+    competition.complete({ score: earned });
     saveRecord(game.id, 'challenge', missions.length, earned, (performance.now() - startedAt) / 1000);
   }
   render('#mission-title');
@@ -431,6 +439,7 @@ for (const button of document.querySelectorAll('[data-language]')) {
   button.addEventListener('click', () => {
     language = button.dataset.language;
     setLanguage(language);
+    competition?.refresh();
     setMeta();
     if (game) render();
     else renderCollection();
@@ -439,7 +448,10 @@ for (const button of document.querySelectorAll('[data-language]')) {
 if (game) {
   for (const option of modes) {
     const button = action(null, l(option), () => {
-      if (mode !== option) startMode(option, true);
+      if (mode !== option || competition.active) {
+        competition.leave();
+        startMode(option, true);
+      }
     }, '');
     button.dataset.mode = option;
     byId('game-modes').append(button);
