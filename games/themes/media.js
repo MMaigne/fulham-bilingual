@@ -32,13 +32,8 @@ const captions = {
   'cliffs-fr': 'La Manneporte, Étretat.|The Manneporte rock arch, Étretat.',
   'cliffs-uk': 'Les falaises de Douvres.|The cliffs of Dover.',
 };
-const flags = Object.fromEntries(['fr', 'gb'].map(id => ['flag-' + id, {
-  file: 'games/themes/photos/flag-' + id + '.png',
-  caption: pair('Drapeau national à observer|National flag to observe'),
-  creator: 'Flagpedia / FlagCDN', url: 'https://flagpedia.net/' + id,
-}]));
-const paris = Object.fromEntries(['arts', 'alexandre', 'eiffel'].map(key => {
-  const id = (key === 'eiffel' ? 'm-' : 'p-') + key;
+const paris = Object.fromEntries(['arts', 'alexandre'].map(key => {
+  const id = 'p-' + key;
   const place = places.find(item => item.id === id);
   return ['paris-' + key, {
     file: 'games/paris/photos/' + id + '.webp', caption: place.name,
@@ -49,5 +44,5 @@ export const photos = {
   ...Object.fromEntries(Object.entries(archives).filter(([id]) => captions[id]).map(([id, image]) => [id, {
     ...image, caption: pair(captions[id]),
   }])),
-  ...flags, ...paris, bridge: media.bridge, park: media.park, palace: media.palace,
+  ...paris, bridge: media.bridge,
 };

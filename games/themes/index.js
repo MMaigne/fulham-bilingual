@@ -1,8 +1,8 @@
 import { pair } from './content.js';
 import { history } from './history.js';
-import { geography } from './geography.js';
-import { franceUK } from './france-uk.js';
-import { photos } from './media.js';
+import { geography } from './geography.js?v=2';
+import { franceUK } from './france-uk.js?v=2';
+import { photos } from './media.js?v=2';
 import { atlas } from './atlas.js';
 
 const groups = [
@@ -14,13 +14,13 @@ const groups = [
   ['france-and-uk', 'geo', 'France et Royaume-Uni|France and the United Kingdom', geography.slice(0, 2)],
   ['travel', 'geo', 'Voyager et se déplacer|Travel and transport', geography.slice(2, 5)],
   ['water', 'geo', 'Fleuves et eau douce|Rivers and fresh water', geography.slice(5, 8)],
-  ['americas', 'geo', 'Les Amériques|The Americas', geography.slice(8, 11)],
-  ['european-union', 'geo', 'L’Union européenne|The European Union', geography.slice(11, 13)],
-  ['fulham', 'geo', 'Enquête à Fulham|Exploring Fulham', geography.slice(13)],
-  ['duel-maps', 'geo', 'Cartes et paysages|Maps and landscapes', franceUK.slice(0, 4)],
-  ['duel-cities', 'geo', 'Villes et transports|Cities and transport', franceUK.slice(4, 8)],
-  ['duel-history', 'history', 'Histoire et institutions|History and institutions', franceUK.slice(8, 12)],
-  ['duel-life', 'geo', 'Vie quotidienne et cultures|Daily life and cultures', franceUK.slice(12)],
+  ['americas', 'geo', 'Les Amériques|The Americas', geography.slice(8, 10)],
+  ['european-union', 'geo', 'L’Union européenne|The European Union', geography.slice(10, 12)],
+  ['fulham', 'geo', 'Enquête à Fulham|Exploring Fulham', geography.slice(12)],
+  ['duel-maps', 'geo', 'Cartes et paysages|Maps and landscapes', franceUK.slice(0, 2)],
+  ['duel-cities', 'geo', 'Villes et transports|Cities and transport', franceUK.slice(2, 5)],
+  ['duel-history', 'history', 'Histoire et institutions|History and institutions', franceUK.slice(5, 9)],
+  ['duel-life', 'geo', 'Vie quotidienne et cultures|Daily life and cultures', franceUK.slice(9)],
 ];
 
 export const themeGroups = groups.map(([id, subject, name, items], index) => {

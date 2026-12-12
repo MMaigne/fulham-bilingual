@@ -30,7 +30,7 @@ const strings = {
 };
 const labels = { history: '⌛', geo: '◎', science: '⚗' };
 const params = new URLSearchParams(location.search);
-const themed = document.body.hasAttribute('data-themes') ? await import('../themes/index.js?v=1') : null;
+const themed = document.body.hasAttribute('data-themes') ? await import('../themes/index.js?v=2') : null;
 const sectionTitles = {
   all: b('Mini-jeux CM2 / Year 6', 'Year 6 mini-games'),
   history: b('Histoire', 'History'),

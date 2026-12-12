@@ -1,4 +1,4 @@
-import { theme as game, qa as q, pin, sequence as order, note, source } from './content.js';
+import { theme as game, qa as q, sequence as order, note, source } from './content.js';
 
 const maps = [source('Natural Earth','https://www.naturalearthdata.com/')];
 const civics = [
@@ -27,16 +27,6 @@ const doc = (...entries) => ({ documents: entries.map(entry => note(...entry)) }
 const picture = (...images) => ({ media: images.length === 1 ? images[0] : images, reveal: images.length === 1 });
 
 export const franceUK = [
-  game('duel-drapeaux','Drapeaux en duel|Flag duel','Reconnais les deux drapeaux et compare leurs formes.|Recognise the flags and compare their designs.',[
-    duel('Dans quel pays ce drapeau est-il utilisé comme drapeau national ?|Which country uses this as its national flag?',france,'Le drapeau français porte trois bandes verticales : bleu, blanc, rouge.|The French flag has three vertical bands: blue, white and red.','flag-fr'),
-    duel('Dans quel pays ce drapeau est-il utilisé comme drapeau national ?|Which country uses this as its national flag?',uk,'Le drapeau du Royaume-Uni superpose des croix. Il est appelé Union Flag ou Union Jack.|The UK flag overlays crosses. It is called the Union Flag or Union Jack.','flag-gb'),
-    duel('Quels drapeaux utilisent le bleu, le blanc et le rouge ?|Which flags use blue, white and red?',both,'Les deux drapeaux partagent les mêmes trois couleurs. Leur disposition les distingue.|Both flags share the same three colours. Their designs distinguish them.',['flag-fr','flag-gb']),
-  ]),
-  game('duel-capitales','Capitales face à face|Capital cities face to face','Place Paris et Londres sur la même carte.|Locate Paris and London on the same map.',[
-    pin('Quelle est la capitale du Royaume-Uni ?|Which is the capital of the United Kingdom?','channel','london','Londres est au nord-ouest de Paris.|London is north-west of Paris.'),
-    pin('Quelle est la capitale française ?|Which is the capital of France?','channel','paris','Paris est au sud-est de Londres.|Paris is south-east of London.'),
-    q('Dans quelle direction générale va-t-on de Londres à Paris ?|In which general direction do you travel from London to Paris?','Vers le sud-est|South-east',['Vers le nord-est|North-east','Vers le nord-ouest|North-west'],'Sur la carte orientée au nord, Paris est plus bas et plus à droite que Londres.|On a north-up map, Paris is lower and further right than London.'),
-  ],maps),
   game('duel-fleuves','Seine ou Tamise ?|Seine or Thames?','Distingue les deux fleuves et compare leur rôle.|Distinguish the two rivers and compare their roles.',[
     duel('Dans quel pays coule la Tamise ?|In which country does the Thames flow?',uk,'La Tamise traverse notamment Londres.|The Thames flows through London.','barrier'),
     duel('Dans quel pays coule la Seine ?|In which country does the Seine flow?',france,'La Seine traverse notamment Paris.|The Seine flows through Paris.','paris-arts'),
@@ -44,7 +34,6 @@ export const franceUK = [
   ],maps),
   game('duel-falaises','Falaises de part et d’autre de la Manche|Cliffs across the Channel','Repère un paysage côtier et apprends à justifier ton choix.|Identify coastal landscapes and justify your choice.',[
     q('Quel type de paysage cette photo de Douvres représente-t-elle ?|What kind of landscape does this Dover photograph show?','Un paysage côtier|A coastal landscape',['Un paysage de haute montagne|A high mountain landscape','Un paysage de désert intérieur|An inland desert landscape'],'Douvres est sur la côte anglaise, au bord du détroit.|Dover is on the English coast, beside the strait.',{media:'ferryboat'}),
-    pin('Place Douvres, puis Calais, sur les deux rives du détroit.|Mark Dover and then Calais across the strait.','channel',['dover','calais'],'Les deux villes font face au même détroit, mais sur des rives opposées.|The cities face the same strait from opposite shores.'),
     q('Des falaises claires suffisent-elles à prouver de quel côté de la Manche une photo a été prise ?|Are pale cliffs enough to prove which side of the Channel a picture shows?','Il faut un autre repère, comme une carte ou la légende de la photo.|You need another clue, such as a map or the photograph’s caption.',['Oui, les falaises claires existent sur une seule rive.|Yes, pale cliffs exist on only one shore.','Oui, la position du soleil suffit toujours.|Yes, the position of the sun is always enough.'],'Il existe des falaises claires des deux côtés. Un indice partagé aide à comparer les paysages.|There are pale cliffs on both sides. A shared feature helps compare the landscapes.',{media:['cliffs-uk','cliffs-fr']}),
   ],maps),
   game('duel-ponts','Ponts en duel|Bridge duel','Dévoile quatre cases pour reconnaître des ponts à Paris et à Londres.|Open up to four tiles to recognise bridges in Paris and London.',[
@@ -52,19 +41,13 @@ export const franceUK = [
     q('Quel pont parisien est visible sur la photo ?|Which Paris bridge does this photograph show?','Pont Alexandre III',['Tower Bridge','Putney Bridge'],'Le pont Alexandre III franchit la Seine à Paris. Les pylônes et les sculptures dorées aident à le reconnaître.|Pont Alexandre III crosses the Seine in Paris. Look for its pillars and gilded sculptures.',picture('paris-alexandre')),
     q('Quel pont se trouve à Fulham ?|Which bridge is in Fulham?','Putney Bridge',['Pont Alexandre III','Pont des Arts'],'Putney Bridge relie Fulham et Putney en traversant la Tamise.|Putney Bridge crosses the Thames between Fulham and Putney.',picture('bridge')),
   ]),
-  game('duel-monuments','Paris, Londres ou Édimbourg ?|Paris, London or Edinburgh?','Révèle la photo, puis retrouve la ville.|Reveal the photo, then identify the city.',[
-    q('Dans quelle ville se trouve ce monument ?|Which city is this landmark in?','Paris',['Londres|London','Édimbourg|Edinburgh'],'La tour Eiffel se trouve à Paris, sur la rive gauche de la Seine.|The Eiffel Tower is in Paris on the left bank of the Seine.',picture('paris-eiffel')),
-    q('Dans quelle ville se trouve cet ouvrage ?|Which city is this structure in?','Londres|London',['Paris','Édimbourg|Edinburgh'],'Tower Bridge se trouve à Londres, sur la Tamise.|Tower Bridge is in London on the Thames.',picture('tower')),
-    q('Dans quelle ville ce château domine-t-il le paysage ?|Which city does this castle overlook?','Édimbourg|Edinburgh',['Londres|London','Paris'],'Le château d’Édimbourg domine la ville depuis Castle Rock.|Edinburgh Castle overlooks the city from Castle Rock.',picture('edinburgh')),
-  ]),
   game('duel-transports','Métro, Tube ou les deux ?|Métro, Tube or both?','Associe les réseaux à leur ville et compare les plans.|Match networks to places and compare maps.',[
     q('Sur quel réseau urbain chercher la Piccadilly line ?|On which network would you look for the Piccadilly line?','Le réseau londonien|London’s network',['Le réseau parisien|Paris’s network','Le réseau d’Édimbourg|Edinburgh’s network'],'La Piccadilly line fait partie du métro londonien.|The Piccadilly line is part of the London Underground.'),
     q('Sur quel réseau urbain chercher la ligne 1 du métro entre La Défense et Château de Vincennes ?|On which network would you find Métro line 1 between La Défense and Château de Vincennes?','Le réseau parisien|Paris’s network',['Le réseau londonien|London’s network','Le métro de Newcastle|Newcastle’s Metro'],'La ligne 1 est une ligne du métro parisien.|Line 1 is a Paris Métro line.'),
     duel('Dans quel pays un plan de métro peut-il indiquer les correspondances sans reproduire exactement les distances ?|In which country can a metro map show changes without depicting exact distances?',both,'Les plans schématiques privilégient les lignes, les stations et les correspondances.|Diagrammatic maps emphasise lines, stations and interchanges.'),
   ],transport),
   game('duel-tunnel','Passe sous la Manche|Under the Channel','Distingue trajet, tunnel et franchissement maritime.|Distinguish the route, the tunnel and a sea crossing.',[
-    pin('Pour situer la traversée, repère Douvres puis Calais, près des deux extrémités.|Locate the crossing by finding Dover and then Calais, near its ends.','channel',['dover','calais'],'Le tunnel relie Folkestone et Coquelles, près de Douvres et Calais. Les deux villes servent de repères sur cette carte.|The tunnel links Folkestone and Coquelles, near Dover and Calais. The cities are landmarks on this map.'),
-    q('Quel moyen de transport circule dans le tunnel sous la Manche ?|What type of transport travels through the Channel Tunnel?','Le train|Train',['Le ferry|Ferry','Le bateau de pêche|Fishing boat'],'Les trains traversent le tunnel. Les voitures empruntant LeShuttle sont transportées sur des trains.|Trains use the tunnel. Cars using LeShuttle are carried on trains.',{media:'tunnel'}),
+    q('Quel moyen de transport circule dans le tunnel sous la Manche ?|What type of transport travels through the Channel Tunnel?','Le train|Train',['Le ferry|Ferry','Le bateau de pêche|Fishing boat'],'Les trains relient Folkestone et Coquelles sous la Manche. Le service LeShuttle transporte aussi des voitures sur ses trains.|Trains link Folkestone and Coquelles beneath the Channel. LeShuttle carries cars on its trains too.',{media:'tunnel'}),
     q('Pourquoi un train Londres–Paris utilise-t-il aussi des voies en surface ?|Why does a London–Paris train also use tracks above ground?','Le tunnel sert à franchir la Manche, entre les réseaux des deux pays.|The tunnel crosses the Channel between the two countries’ networks.',['Le tunnel commence sous la gare de Paris.|The tunnel begins under the Paris station.','Seules les gares sont sur la terre ferme.|Only the stations stand on dry land.'],'Les voies en surface relient les grandes villes aux entrées du tunnel.|Surface routes link major cities to the tunnel entrances.'),
   ],transport),
   game('duel-regimes','République et monarchie|Republic and monarchy','Associe les institutions et trouve ce que les deux pays partagent.|Match institutions and find what the two countries share.',[
