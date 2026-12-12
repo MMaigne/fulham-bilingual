@@ -7,8 +7,8 @@
   <meta name="description" content="Dévoile une vraie photo case par case et reconnais les capitales européennes. Un jeu de géographie bilingue pour le Year 6.">
   <title>Capitales à découvrir | Fulham Bilingual</title>
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="games/capitals/game.css?v=2">
-  <script type="module" src="games/capitals/game.js?v=2"></script>
+  <link rel="stylesheet" href="games/capitals/game.css?v=3">
+  <script type="module" src="games/capitals/game.js?v=3"></script>
 </head>
 <body>
   <header class="site-header"><div class="shell topbar">
@@ -46,8 +46,37 @@
         <section class="capital-result" id="result" aria-labelledby="result-title" hidden>
           <h3 id="result-title" tabindex="-1"></h3>
           <p id="result-detail"></p>
+          <button type="button" class="plain-button" id="leader-score-link" hidden>Inscrire mon score</button>
         </section>
         <button type="button" class="button button-primary capital-next" id="next" hidden>Capitale suivante</button>
+      </div>
+    </section>
+    <section class="capital-leaderboard" id="leaderboard" aria-labelledby="leader-title">
+      <h2 id="leader-title">Classement du défi</h2>
+      <form id="leader-join">
+        <label for="leader-code" id="leader-code-label">Code du défi</label>
+        <div class="leader-actions">
+          <input id="leader-code" name="code" required maxlength="18" spellcheck="false" autocomplete="off" autocapitalize="characters">
+          <button type="submit" class="button button-primary" id="leader-join-button">Voir le classement</button>
+        </div>
+      </form>
+      <p id="leader-status" role="status"></p>
+      <div id="leader-room" hidden>
+        <div class="leader-actions leader-room-header"><h3 id="leader-room-title" tabindex="-1"></h3><button type="button" class="plain-button" id="leader-refresh">Actualiser</button></div>
+        <p id="leader-empty" hidden>Aucun score pour l’instant.</p>
+        <table id="leader-table" hidden>
+          <thead><tr><th scope="col" id="leader-position">Rang</th><th scope="col" id="leader-player">Prénom ou pseudo</th><th scope="col" id="leader-school-column">École</th><th scope="col" id="leader-score-column">Points</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="leader-wait" hidden>Trouve au moins une capitale pour inscrire ton score.</p>
+        <form id="leader-score-form" hidden>
+          <div class="leader-fields">
+            <div><label for="leader-name" id="leader-name-label">Prénom ou pseudo</label><input id="leader-name" required minlength="2" maxlength="32" autocomplete="off"></div>
+            <div><label for="leader-school" id="leader-school-label">École</label><input id="leader-school" required minlength="2" maxlength="72" autocomplete="off"></div>
+          </div>
+          <p id="leader-privacy"></p>
+          <button type="submit" class="button button-primary" id="leader-submit"></button>
+        </form>
       </div>
     </section>
     <details class="capital-scope">

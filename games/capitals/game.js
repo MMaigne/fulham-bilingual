@@ -2,7 +2,8 @@ import { getLanguage, getRecord, saveRecord, setLanguage } from '../../lib/prefe
 import { byId, element, showLanguage, text } from '../../lib/ui.js';
 import { cities } from './places.js?v=2';
 import { copy } from './copy.js?v=2';
-import { createGame, tileCount } from './round.js?v=2';
+import { createGame, tileCount } from './round.js?v=3';
+import { mountLeaderboard } from './leaderboard.js';
 
 const game = createGame(cities);
 const gameId = 'capitales-europe';
@@ -20,6 +21,7 @@ let round;
 let picked;
 let photoState = 'loading';
 const strings = () => copy[language];
+const leaderboard = mountLeaderboard(() => language);
 
 const tileButtons = Array.from({ length: tileCount }, (_, index) => {
   const button = element('button', 'capital-tile', index + 1);
@@ -41,7 +43,10 @@ const choiceButtons = Array.from({ length: 4 }, (_, index) => {
     const choice = round.choices[index];
     if (photoState !== 'ready' || !game.guess(choice.id)) return;
     picked = choice.id;
-    if (round.result === 'correct') saveRecord(gameId, recordRound, maxPoints, game.points, 0);
+    if (round.result === 'correct') {
+      saveRecord(gameId, recordRound, maxPoints, game.points, 0);
+      leaderboard.offer(game.points, game.run);
+    }
     renderRound();
     byId('result-title').focus();
   });
@@ -172,6 +177,7 @@ for (const button of document.querySelectorAll('[data-language]')) {
     language = button.dataset.language;
     setLanguage(language);
     updateLabels();
+    leaderboard.updateCopy();
     renderRound();
   });
 }
