@@ -23,6 +23,17 @@ export const subjects = [
 
 export const games = [
   {
+    id: 'course-aux-nombres', years: ['Year 6'], subject: 'math', url: 'mental-cm2.html',
+    image: 'assets/mental-cover.png',
+    title: { fr: 'Course aux nombres · CM2', en: 'Number Race · Year 6' },
+    description: { fr: '30 questions en 7 minutes, avec le corrigé à la fin.', en: '30 questions in 7 minutes, with worked answers at the end.' },
+  },
+  {
+    id: 'defis-mentaux-11-plus', years: ['Year 6'], subject: 'math', url: 'mental-cm2.html?mode=plus',
+    title: { fr: 'Défis mentaux 11+', en: '11+ Mental Maths Challenges' },
+    description: { fr: '12 défis de raisonnement, sans chrono, avec des méthodes de calcul.', en: '12 untimed reasoning challenges with mental shortcuts explained.' },
+  },
+  {
     id: 'themes-history', years: ['Year 6'], subject: 'history', url: 'themes.html?section=history',
     title: { fr: 'Histoire · Mini-jeux CM2', en: 'History · Year 6 mini-games' },
     description: { fr: 'Frises, archives et enquêtes de la Révolution à nos jours.', en: 'Timelines, archives and enquiries from the Revolution to the present.' },

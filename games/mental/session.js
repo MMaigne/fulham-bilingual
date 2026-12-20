@@ -1,4 +1,4 @@
-import { objectivesFor } from './curriculum.js?v=3';
+import { objectivesFor } from './curriculum.js?v=4';
 import { labelFor, makeOptions, makeQuestion, shuffle } from './questions.js?v=3';
 
 const nameOf = spec => spec.split(':')[0];
@@ -24,7 +24,7 @@ function buckets(objectives, skill) {
 function plannedQuestions(level, period, track, mode, skill) {
   const current = objectivesFor(level, period, track);
   const earlier = Array.from({ length: period - 1 }, (_, index) => objectivesFor(level, index + 1, track)).flat();
-  if (mode === 'challenge') return [buckets(level === 6 ? current : current.filter(objective => objective.category === 1)), []];
+  if (mode === 'challenge') return [buckets(current), []];
   if (mode === 'review') return [buckets(current), buckets(earlier)];
   return [buckets(current, skill), []];
 }
@@ -40,9 +40,10 @@ function sameQuestion(a, b) {
 
 export function buildSession(level, period, track, mode, skill, length) {
   const [current, earlier] = plannedQuestions(level, period, track, mode, skill);
-  const historyCount = earlier.length ? Math.min(Math.floor(length / 3), length - current.length) : 0;
+  const available = current.length ? current : buckets(objectivesFor(level, period, track));
+  const historyCount = earlier.length ? Math.min(Math.floor(length / 3), Math.max(0, length - available.length)) : 0;
   const work = [];
-  while (work.length < length - historyCount) work.push(...shuffle(current));
+  while (work.length < length - historyCount) work.push(...shuffle(available));
   const queue = shuffle([...work.slice(0, length - historyCount), ...shuffle(earlier).slice(0, historyCount)]);
   if (level === 6 && mode === 'challenge') {
     // Start with a short fact and a number question, then mix the remaining domains.

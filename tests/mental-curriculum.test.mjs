@@ -71,7 +71,23 @@ test('every Year 6 period mixes the five domains in each general game mode', () 
       assert.equal(skillsFor(6, period, track).has('percent'), track === 'en' && [2, 4, 5, 6].includes(period));
     }
   }
-  assert.ok(buildSession(5, 2, 'fr', 'challenge', '', 10).every(question => question.category === 1));
+});
+
+
+test('Reception through Year 5 challenge rounds cover each active curriculum domain', () => {
+  for (let level = 0; level < 6; level++) {
+    for (let period = 1; period <= 6; period++) {
+      for (const track of ['fr', 'en']) {
+        const length = level === 0 ? 6 : level === 1 ? 8 : 10;
+        const questions = buildSession(level, period, track, 'challenge', '', length);
+        const categories = new Set(objectivesFor(level, period, track).map(objective => objective.category));
+        assert.equal(questions.length, length);
+        assert.deepEqual(new Set(questions.map(question => question.category)), categories);
+        assert.ok(questions.every(question => question.prompt.fr && question.prompt.en &&
+          (Number.isFinite(question.answer) || typeof question.answer === 'string')));
+      }
+    }
+  }
 });
 
 test('Year 6 number lines, durations, fractions and remainder problems have computable answers', () => {

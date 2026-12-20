@@ -2,9 +2,9 @@ import { createCompetition } from '../../lib/competition.js';
 import { getLanguage, getRecord, isFavourite, saveRecord, setLanguage, starsFor, toggleFavourite } from '../../lib/preferences.js';
 import { byId, element, showLanguage, showStars, text, toggle } from '../../lib/ui.js';
 import { levels, periods, recordId, title, tracks } from './config.js';
-import { copy } from './copy.js?v=3';
+import { copy } from './copy.js?v=4';
 import { format, optionLabel, parseNumber } from './questions.js?v=3';
-import { buildSession, skillsFor } from './session.js?v=3';
+import { buildSession, skillsFor } from './session.js?v=4';
 import { createIntelligentMaths, skillHint, skillTitle } from './intelligent.js?v=3';
 
 const params = new URLSearchParams(location.search);
@@ -167,7 +167,19 @@ function showMenu(focus) {
   start.id = 'start';
   actions.append(start);
   play.append(actions);
-  screen.replaceChildren(panel, play);
+  if (hasIntelligentMode) {
+    const specials = section(language === 'fr' ? 'Courses et défis CM2' : 'Year 6 races and challenges', 'special-title');
+    const links = element('div', 'card-actions');
+    const race = element('a', 'button button-primary', language === 'fr' ? 'Course aux nombres · 7 min' : 'Number Race · 7 min');
+    race.href = 'mental-cm2.html';
+    const plus = element('a', 'button', language === 'fr' ? 'Défis mentaux 11+' : '11+ Mental Maths Challenges');
+    plus.href = 'mental-cm2.html?mode=plus';
+    links.append(race, plus);
+    specials.append(links);
+    screen.replaceChildren(specials, panel, play);
+  } else {
+    screen.replaceChildren(panel, play);
+  }
   if (focus) byId(focus)?.focus();
 }
 
